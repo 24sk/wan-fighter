@@ -249,7 +249,7 @@ const BASEMV={
    飛び道具（fb）とスピン（up）は、そのままの値が弱ボタン版で、強ボタン・必殺ボタン版は hv の値で上書きする
    （fb は弾速 vx と威力 dmg、up は突進速度 dash と威力 dmg） */
 const CHARS={
-  honyo:{name:'ホニョ',en:'HONYO',atlas:'honyo_atlas.png',portrait:'honyo_portrait.jpg',walk:3.2,back:2.6,voice:680,alt:'キャラメル色',
+  honyo:{name:'ホニョ',en:'HONYO',atlas:'honyo_atlas.png',portrait:'honyo_portrait.jpg',walk:3.2,back:2.6,voice:680,vo:{fb:'nyo',up:'honyonyonyo'},alt:'キャラメル色',
     prof:['ポメラニアン×マルチーズ','2歳の男の子','白いふわふわの毛と、銀色まじりの長い垂れ耳。背中に乗るしっぽ。'],
     spDesc:'超必殺技ホニョ・メガ波（巨大な肉球弾が5回ヒット）、ホニョ波（重くて遅い肉球弾）、ホニョスピンアタック（出始め無敵の回転突進）',
     note:{fb:'重くて遅い肉球弾。威力が高い。弱は遅く、強は速くて威力も上がる',up:'出始めが無敵の回転突進。割り込みに強い。弱は短く、強は速く遠くまで進んで威力も上がる',sup:'巨大な肉球弾が5回ヒット。普通の飛び道具は打ち消して進む'},style:'じっくり型。重い飛び道具で相手を押さえ、近づいてきたら無敵のスピンで返す。',
@@ -343,7 +343,7 @@ function adv(f){
   switch(f.st){
     case 'jsq':if(f.sf>=4){snd(240,.09,'square',.025,520);f.st='air';f.sf=0;f.vy=-15;f.vx=(f.jd===9?4.2:f.jd===7?-4.2:0)*f.face;f.airUsed=false;f.y=GY-1}break;
     case 'attack':
-      if(f.sf===1){if(f.mv==='fb')say(f,'wan');else if(f.mv==='up')say(f,'grr');else if(f.mv==='sH'&&rnd()<.35)say(f,'arf')}
+      if(f.sf===1){if(f.mv==='fb')say(f,f.C.vo?.fb||'wan');else if(f.mv==='up')say(f,f.C.vo?.up||'grr');else if(f.mv==='sH'&&rnd()<.35)say(f,'arf')}
       if(m.proj&&f.sf===m.su)spawn(f,m.hv&&f.spH?{...m.proj,...m.hv}:m.proj);
       if(m.dash){if(f.sf>=m.su&&f.sf<m.su+m.ac)f.vx=m.dash*f.face;else if(f.sf===m.su+m.ac)f.vx=0}
       if(m.multi&&f.hitDone&&f.hits<m.multi&&--f.rehit<=0)f.hitDone=false;
@@ -496,9 +496,37 @@ function bark(f0,dur,v,dl,shape){
     const n=ac.createBufferSource(),hp=ac.createBiquadFilter(),ng=ac.createGain();n.buffer=nb;hp.type='highpass';hp.frequency.value=1800;
     ng.gain.setValueAtTime(v*.45,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.05);n.connect(hp).connect(ng).connect(ac.destination);n.start(t);n.stop(t+.06)
   }catch(e){}}
-const VOICE={wan:['ワン！',[[0,.17]]],wanwan:['ワンワン！',[[0,.15],[.2,.17]]],kyan:['キャン！',[[0,.12]]],kyain:['キャイーン…',[[0,.75]]],grr:['ガルル…',[[0,.4]]],howl:['ワオーン！',[[0,1.1]]],arf:['ワウッ！',[[0,.13]]]};
+/* 「ニョ」「ホ」の合成。声道の共鳴（フォルマント）を動かして作る。
+   ニョ：小さくこもった n（基音だけの鼻声）→ 第2共鳴が高い y → o へ滑らせる。ホ：息の音のあとに o。
+   tail は最後を伸ばし、ゆっくりしたビブラートで下げる（細かく揺らすと巻き舌のガルルに聞こえるため） */
+function nyo(f0,dur,v,dl,syl,tail){
+  if(!ac||!voiceOn)return;
+  try{const t=ac.currentTime+(dl||0),o=ac.createOscillator(),g=ac.createGain(),fq=o.frequency,ho=syl==='ho',vs=ho?.035:.06;o.type='sawtooth';
+    fq.setValueAtTime(f0,t);fq.linearRampToValueAtTime(f0*1.06,t+vs+.04);
+    if(tail){fq.linearRampToValueAtTime(f0*1.1,t+dur*.35);fq.exponentialRampToValueAtTime(f0*.82,t+dur);
+      const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f0*.025,t+dur*.5);l.connect(lg).connect(fq);l.start(t);l.stop(t+dur+.02)}
+    else fq.exponentialRampToValueAtTime(f0*.94,t+dur);
+    const of1=Math.max(560,f0*.9);
+    /* [n, y, o, Q, 音量]。高い声でも o が出るよう第1共鳴は基音の近くに置く */
+    for(const [a,b,c,q,lv] of [[f0,320,of1,2.5,1.1],[1200,2500,950,5,1.4],[2900,3000,2800,8,.35]]){
+      const bp=ac.createBiquadFilter(),bg=ac.createGain(),bf=bp.frequency;bp.type='bandpass';bp.Q.value=q;bg.gain.value=lv;
+      if(ho)bf.setValueAtTime(c,t);else{bf.setValueAtTime(a,t);bf.setValueAtTime(a,t+.04);bf.linearRampToValueAtTime(b,t+.065);bf.setValueAtTime(b,t+.08);bf.linearRampToValueAtTime(c,t+.13)}
+      o.connect(bp).connect(bg).connect(g)}
+    const gg=g.gain;gg.setValueAtTime(.0001,t);
+    if(ho)gg.setValueAtTime(.0001,t+.03);else{gg.exponentialRampToValueAtTime(v*.18,t+.012);gg.setValueAtTime(v*.18,t+.04)}
+    gg.exponentialRampToValueAtTime(v,t+vs+.025);gg.exponentialRampToValueAtTime(v*.65,t+dur*.75);gg.exponentialRampToValueAtTime(.0001,t+dur);
+    g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+    if(ho){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+      const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();n.buffer=nb;bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.2;
+      ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(v*.9,t+.015);ng.gain.exponentialRampToValueAtTime(.0001,t+.06);n.connect(bp).connect(ng).connect(ac.destination);n.start(t);n.stop(t+.07)}
+  }catch(e){}}
+/* ニョ系の声は [遅れ, 長さ, 音節, 高さの倍率] */
+const VOICE={nyo:['ニョ！',[[0,.2,'nyo',1.15]]],honyonyonyo:['ホニョニョニョ〜',[[0,.12,'ho',1],[.13,.12,'nyo',1.08],[.26,.12,'nyo',1.16],[.39,.6,'nyo',1.26]]],
+  wan:['ワン！',[[0,.17]]],wanwan:['ワンワン！',[[0,.15],[.2,.17]]],kyan:['キャン！',[[0,.12]]],kyain:['キャイーン…',[[0,.75]]],grr:['ガルル…',[[0,.4]]],howl:['ワオーン！',[[0,1.1]]],arf:['ワウッ！',[[0,.13]]]};
 function say(f,kind){const [txt,parts]=VOICE[kind],f0=f.C.voice*(f.v==='alt'?.88:1);
-  f.say={t:txt,l:kind==='kyain'?80:40};for(const [dl,d] of parts)bark(f0,d,kind==='grr'?.28:.22,dl,kind==='wanwan'||kind==='arf'?'wan':kind)}
+  f.say={t:txt,l:kind==='kyain'?80:kind==='honyonyonyo'?60:40};
+  if(parts[0][2]){parts.forEach(([dl,d,syl,pm],i)=>nyo(f0*.75*pm,d,.28,dl,syl,parts.length>1&&i===parts.length-1));return}
+  for(const [dl,d] of parts)bark(f0,d,kind==='grr'?.28:.22,dl,kind==='wanwan'||kind==='arf'?'wan':kind)}
 function noise(d,v,fq){if(!ac||!sound)return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;src.buffer=nb;bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(bp).connect(g).connect(ac.destination);src.start(t);src.stop(t+d+.02)}catch(e){}}
 /* BGM：小さなチップチューンを先読みでスケジュール */
 const MEL=[12,null,15,12,10,null,7,10,12,null,15,17,19,null,17,15,12,null,15,12,10,null,7,5,7,null,10,7,3,null,null,null];
