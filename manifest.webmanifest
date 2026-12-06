@@ -1,0 +1,31 @@
+{
+  "name": "わんわんファイター",
+  "short_name": "わんファイ",
+  "description": "愛犬のホニョとテンテンが茅ヶ崎の海辺で戦う、ドット絵の2D対戦格闘ゲーム。ブラウザだけで遊べます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2b2422",
+  "theme_color": "#2b2422",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

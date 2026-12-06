@@ -17,5 +17,8 @@
 | `index.html` | ゲーム本体（HTML / CSS / JavaScript を1ファイルに収録） |
 | `honyo_atlas.png` / `tenten_atlas.png` | キャラのスプライトシート |
 | `honyo_portrait.jpg` / `tenten_portrait.jpg` | キャラ紹介とカットイン用の顔イラスト |
+| `ogp.png` | SNS などでシェアしたときに出る画像（1200×630） |
+| `favicon.ico` / `favicon-32.png` | ブラウザのタブに出るアイコン |
+| `apple-touch-icon.png` / `icon-192.png` / `icon-512.png` / `manifest.webmanifest` | スマホのホーム画面に追加したときのアイコンと設定 |
 
 ビルドは不要です。GitHub Pages で `main` ブランチのルートを公開すれば、そのまま動きます。
