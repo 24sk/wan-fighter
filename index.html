@@ -76,8 +76,15 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 .tbtn.on{transform:translateY(4px);box-shadow:0 1px 0 #0004}
 .note{max-width:1180px;margin:10px auto 0;color:var(--mut);font-size:14px}
 /* スマホ横向き：ゲーム画面を全画面にして、十字キーとボタンを左右の下に半透明で重ねる */
-.lsx,#lsOn{display:none}
-html.lsq #lsOn{display:inline-block}
+.lsx,.optsh{display:none}
+html.ls .opts{display:none}
+html.ls.lsmenu .opts{display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#1b120cf5;
+  padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+html.ls.lsmenu .optsh{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:1;padding:8px 0;background:#1b120c;color:#fff}
+html.ls.lsmenu .optsh b{font:400 22px/1 DotGothic16,sans-serif}
+html.ls.lsmenu .optsh .bt{background:var(--or);color:#2a1406}
+html.ls.lsmenu .opts .bar{margin-top:8px}
+html.ls.lsmenu .lsx{display:none}
 html.ls,html.ls body{overflow:hidden;overscroll-behavior:none}
 html.ls .scr{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0;background:#000}
 html.ls .scr canvas{inset:0;margin:auto;width:min(100vw,177.78vh);height:min(100vh,56.25vw);width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)}
@@ -91,13 +98,15 @@ html.ls .lsx{display:block;position:fixed;z-index:52;top:6px;left:50%;transform:
 <div class="cab">
   <div class="scr">
     <canvas id="cv" width="960" height="540" tabindex="0" aria-label="ゲーム画面"></canvas>
-    <button class="lsx" id="lsX" aria-label="全画面をやめて設定を開く">設定</button>
+    <button class="lsx" id="lsX" aria-label="設定を開く">設定</button>
     <button class="ov" id="ov"><b>クリックしてスタート</b><span>1P：矢印キーか WASD で移動、Z（F）＝弱、X（G）＝強、C（H）＝必殺</span></button>
   </div>
   <div class="pad" id="pad" hidden>
     <div class="dp" id="dp" role="application" aria-label="十字キー"><span class="knob" id="knob"></span></div>
     <div class="tb"><button class="tbtn" data-k="TouchA">弱</button><button class="tbtn" data-k="TouchB">強</button><button class="tbtn sp" data-k="TouchS">必殺</button></div>
   </div>
+  <div class="opts" id="opts">
+  <div class="optsh"><b>設定（一時停止中）</b><button class="bt" id="lsClose">閉じて対戦に戻る</button></div>
   <div class="bar">
     <div class="seg" role="group" aria-label="1Pのキャラ"><span class="lb">1P</span><button class="bt" data-p1="honyo" aria-pressed="true">ホニョ</button><button class="bt" data-p1="tenten" aria-pressed="false">テンテン</button></div>
     <div class="seg" role="group" aria-label="2Pのキャラ"><span class="lb">2P</span><button class="bt" data-p2="honyo" aria-pressed="false">ホニョ</button><button class="bt" data-p2="tenten" aria-pressed="true">テンテン</button></div>
@@ -124,10 +133,10 @@ html.ls .lsx{display:block;position:fixed;z-index:52;top:6px;left:50%;transform:
     <button class="bt solo" id="bgm" aria-pressed="true">BGM</button>
     <button class="bt solo" id="padB" aria-pressed="false">画面パッド</button>
     <button class="bt solo" id="rst">最初から</button>
-    <button class="bt solo" id="lsOn">全画面に戻る</button>
+  </div>
   </div>
 </div>
-<p class="note">キーボード、ゲームパッド、スマホのタッチ操作で遊べます（タッチの十字キーは画面の下に出ます）。スマホは横向きにすると全画面になり、左右の親指で操作できます。3ラウンド制で2本先取した方の勝ち。設定はこのブラウザに保存されます。</p>
+<p class="note">キーボード、ゲームパッド、スマホのタッチ操作で遊べます（タッチの十字キーは画面の下に出ます）。スマホは横向きにすると全画面になり、左右の親指で操作できます（上の「設定」で、横向きのままキャラやモードを変えられます）。3ラウンド制で2本先取した方の勝ち。設定はこのブラウザに保存されます。</p>
 </section>
 
 <section class="band" style="padding-top:8px">
@@ -617,9 +626,10 @@ function draw(){
 
 /* ---------- ループと UI ---------- */
 let acc=0,last=performance.now();
+let lsPause=false;
 function loop(now){
   const dt=Math.min(100,now-last);last=now;
-  if(started){acc+=dt;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;n++;fc++;if(!(rs==='end'&&ko&&rt<45&&fc%3))step()}}else fc++;
+  if(started&&!lsPause){acc+=dt;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;n++;fc++;if(!(rs==='end'&&ko&&rt<45&&fc%3))step()}}else fc++;
   draw();if(fc%3===0)portrait();requestAnimationFrame(loop)}
 function begin(){if(!started){started=true;ov.hidden=true}if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});try{cv.focus({preventScroll:true})}catch(e){}}
 addEventListener('keydown',e=>{if(GK.has(e.code)){e.preventDefault();held.add(e.code);if(!e.repeat)tap.add(e.code);begin()}});
@@ -667,12 +677,13 @@ const coarse=matchMedia('(pointer:coarse)').matches,padB=document.getElementById
 padB.addEventListener('click',()=>{if(pad.hidden)showPad();else pad.hidden=true;padB.setAttribute('aria-pressed',String(!pad.hidden));begin()});
 function showPad(){pad.hidden=false;padB.setAttribute('aria-pressed','true');ov.querySelector('b').textContent='タップしてスタート';ov.querySelector('span').textContent='十字キーとボタンで操作します。必殺ボタンだけで飛び道具、前＋必殺でスピンアタック。スマホは横向きにすると全画面で遊べます'}
 if(coarse)showPad();addEventListener('touchstart',showPad,{once:true,passive:true});
-/* スマホ横向きの全画面モード：「設定」で一時的に解除、「全画面に戻る」か縦向きに戻すと元通り */
-const lsM=matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:540px)'),root=document.documentElement;let lsOff=false;
-function lsSync(){if(!lsM.matches)lsOff=false;const on=lsM.matches&&!lsOff;root.classList.toggle('ls',on);root.classList.toggle('lsq',lsM.matches&&lsOff);if(on){showPad();scrollTo(0,0)}}
+/* スマホ横向きの全画面モード：「設定」で対戦を一時停止して設定パネルを重ねる。縦向きに戻すと通常表示 */
+const lsM=matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:540px)'),root=document.documentElement;
+function lsMenu(open){lsPause=open&&root.classList.contains('ls');root.classList.toggle('lsmenu',lsPause);if(lsPause){held.clear();document.getElementById('opts').scrollTop=0}}
+function lsSync(){const on=lsM.matches;root.classList.toggle('ls',on);if(on){showPad();scrollTo(0,0)}else lsMenu(false)}
 lsM.addEventListener('change',lsSync);lsSync();
-document.getElementById('lsX').addEventListener('click',e=>{e.stopPropagation();lsOff=true;lsSync()});
-document.getElementById('lsOn').addEventListener('click',()=>{lsOff=false;lsSync();begin()});
+document.getElementById('lsX').addEventListener('click',e=>{e.stopPropagation();lsMenu(true)});
+document.getElementById('lsClose').addEventListener('click',()=>{lsMenu(false);begin()});
 /* キャラクターシート：ゲーム本体と同じ描画関数で描く */
 /* キャラクター紹介：全キャラ分のカードを作り、ゲームと同じスプライトで動かす */
 const cardsEl=document.getElementById('cards'),esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
