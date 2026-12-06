@@ -49,10 +49,23 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 .tbtn.sp{grid-column:span 2;width:100%;height:56px;border-radius:28px;background:var(--sky);color:#06202d;box-shadow:0 5px 0 #1d6b91}
 .tbtn.on{transform:translateY(4px);box-shadow:0 1px 0 #0004}
 .note{max-width:1180px;margin:10px auto 0;color:var(--mut);font-size:14px}
+/* スマホ横向き：ゲーム画面を全画面にして、十字キーとボタンを左右の下に半透明で重ねる */
+.lsx,#lsOn{display:none}
+html.lsq #lsOn{display:inline-block}
+html.ls,html.ls body{overflow:hidden;overscroll-behavior:none}
+html.ls .scr{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0;background:#000}
+html.ls .scr canvas{object-fit:contain}
+html.ls .pad{position:fixed;inset:0;z-index:51;margin:0;align-items:flex-end;pointer-events:none;
+  padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+html.ls .pad>*{pointer-events:auto;opacity:.6}
+html.ls .dp{width:min(150px,40vh);height:min(150px,40vh)}
+html.ls .knob{width:40%;height:40%;margin:-20%}
+html.ls .lsx{display:block;position:fixed;z-index:52;top:6px;left:50%;transform:translateX(-50%);height:30px;padding:0 12px;border-radius:15px;border:0;background:#0009;color:#fff;font:700 12px/1 "M PLUS Rounded 1c",sans-serif;opacity:.75}
 </style>
 <div class="cab">
   <div class="scr">
     <canvas id="cv" width="960" height="540" tabindex="0" aria-label="ゲーム画面"></canvas>
+    <button class="lsx" id="lsX" aria-label="全画面をやめて設定を開く">設定</button>
     <button class="ov" id="ov"><b>クリックしてスタート</b><span>1P：矢印キーか WASD で移動、Z（F）＝弱、X（G）＝強、C（H）＝必殺</span></button>
   </div>
   <div class="pad" id="pad" hidden>
@@ -85,9 +98,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
     <button class="bt solo" id="bgm" aria-pressed="true">BGM</button>
     <button class="bt solo" id="padB" aria-pressed="false">画面パッド</button>
     <button class="bt solo" id="rst">最初から</button>
+    <button class="bt solo" id="lsOn">全画面に戻る</button>
   </div>
 </div>
-<p class="note">キーボード、ゲームパッド、スマホのタッチ操作で遊べます（タッチの十字キーは画面の下に出ます）。3ラウンド制で2本先取した方の勝ち。設定はこのブラウザに保存されます。</p>
+<p class="note">キーボード、ゲームパッド、スマホのタッチ操作で遊べます（タッチの十字キーは画面の下に出ます）。スマホは横向きにすると全画面になり、左右の親指で操作できます。3ラウンド制で2本先取した方の勝ち。設定はこのブラウザに保存されます。</p>
 </section>
 
 <section class="band" style="padding-top:8px">
@@ -625,8 +639,14 @@ for(const b of document.querySelectorAll('.tbtn')){const k=b.dataset.k,up=()=>{h
 pad.addEventListener('contextmenu',e=>e.preventDefault());
 const coarse=matchMedia('(pointer:coarse)').matches,padB=document.getElementById('padB');
 padB.addEventListener('click',()=>{if(pad.hidden)showPad();else pad.hidden=true;padB.setAttribute('aria-pressed',String(!pad.hidden));begin()});
-function showPad(){pad.hidden=false;padB.setAttribute('aria-pressed','true');ov.querySelector('b').textContent='タップしてスタート';ov.querySelector('span').textContent='下の十字キーとボタンで操作します。必殺ボタンだけで飛び道具、前＋必殺でスピンアタック'}
+function showPad(){pad.hidden=false;padB.setAttribute('aria-pressed','true');ov.querySelector('b').textContent='タップしてスタート';ov.querySelector('span').textContent='十字キーとボタンで操作します。必殺ボタンだけで飛び道具、前＋必殺でスピンアタック。スマホは横向きにすると全画面で遊べます'}
 if(coarse)showPad();addEventListener('touchstart',showPad,{once:true,passive:true});
+/* スマホ横向きの全画面モード：「設定」で一時的に解除、「全画面に戻る」か縦向きに戻すと元通り */
+const lsM=matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:540px)'),root=document.documentElement;let lsOff=false;
+function lsSync(){if(!lsM.matches)lsOff=false;const on=lsM.matches&&!lsOff;root.classList.toggle('ls',on);root.classList.toggle('lsq',lsM.matches&&lsOff);if(on){showPad();scrollTo(0,0)}}
+lsM.addEventListener('change',lsSync);lsSync();
+document.getElementById('lsX').addEventListener('click',e=>{e.stopPropagation();lsOff=true;lsSync()});
+document.getElementById('lsOn').addEventListener('click',()=>{lsOff=false;lsSync();begin()});
 /* キャラクターシート：ゲーム本体と同じ描画関数で描く */
 /* キャラクター紹介：全キャラ分のカードを作り、ゲームと同じスプライトで動かす */
 const cardsEl=document.getElementById('cards'),esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
