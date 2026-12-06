@@ -710,7 +710,7 @@ const nst=document.getElementById('nst'),nMsg=document.getElementById('nMsg'),nC
 function nSay(html,ms){nst.innerHTML=html;nst.hidden=!html;clearTimeout(nstT);if(html&&ms)nstT=setTimeout(()=>{nst.hidden=true},ms)}
 function nInfo(html){nMsg.innerHTML=html}
 function nUi(){root.classList.toggle('net',net.on);root.classList.toggle('nete',!!net.peer);root.classList.toggle('neth',!!net.peer&&net.host&&!net.on&&!!net.code)}
-function nLib(){return window.Peer?Promise.resolve():new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>ok();s.onerror=()=>ng(new Error('lib'));document.head.appendChild(s)})}
+function nLib(){return window.Peer?Promise.resolve():new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.integrity='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';s.crossOrigin='anonymous';s.onload=()=>ok();s.onerror=()=>ng(new Error('lib'));document.head.appendChild(s)})}
 function nSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m)}catch(e){}}
 function nClose(){const p=net.peer;net.peer=null;net.conn=null;net.code='';try{if(p)p.destroy()}catch(e){}}
 function nEnd(msg){const was=net.on;net.on=false;nClose();if(was){if(net.prev){mode=net.prev.mode;sel=net.prev.sel;stage=net.prev.stage;easy=net.prev.easy;net.prev=null}newMatch();sync();renderMoves()}nUi();nInfo(msg||'オンライン対戦を終了しました。');nSay(msg||'',msg?3500:0)}
@@ -732,15 +732,16 @@ async function nJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''
   const p=net.peer=new Peer();nUi();
   p.on('open',()=>{if(net.peer===p)nWire(p.connect('wanfighter-'+code,{reliable:true}))});
   p.on('error',e=>{if(net.peer===p)nErr(e)})}
+const nCh=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(CHARS,k),nInt=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 function nData(m){if(!m||typeof m!=='object')return;
-  if(m.t==='i'){if(m.e===net.ep&&net.on)net.in[1-net.me][m.f]=m.r|0;return}
-  if(m.t==='c'){if(m.e===net.ep&&net.on){net.rh[m.f]=m.h;nCheck(m.f)}return}
+  if(m.t==='i'){if(m.e===net.ep&&net.on&&nInt(m.f,net.f,net.f+600)&&nInt(m.r,0,127))net.in[1-net.me][m.f]=m.r;return}
+  if(m.t==='c'){if(m.e===net.ep&&net.on&&nInt(m.f,net.f-1200,net.f+1200)&&m.f%120===0&&typeof m.h==='number'){net.rh[m.f]=m.h;nCheck(m.f)}return}
   if(net.host){
-    if(m.t==='hello'){net.gch=CHARS[m.ch]?m.ch:'tenten';nSend({t:'p',ts:performance.now()})}
-    else if(m.t==='q'){nStart(performance.now()-m.ts)}
+    if(m.t==='hello'){net.gch=nCh(m.ch)?m.ch:'tenten';nSend({t:'p',ts:performance.now()})}
+    else if(m.t==='q'&&!net.on&&typeof m.ts==='number'){nStart(Math.max(0,Math.min(2000,performance.now()-m.ts)))}
   }else{
     if(m.t==='p')nSend({t:'q',ts:m.ts});
-    else if(m.t==='start'&&CHARS[m.sel[0]]&&CHARS[m.sel[1]])nBegin(1,m)}
+    else if(m.t==='start'&&Array.isArray(m.sel)&&nCh(m.sel[0])&&nCh(m.sel[1])&&nInt(m.delay,3,12)&&nInt(m.e,net.ep+1,net.ep+1000))nBegin(1,m)}
 }
 function nStart(rtt){const d=Math.max(3,Math.min(12,Math.ceil((rtt||0)/2/16.7)+2)),cfg={t:'start',e:net.ep+1,sel:[net.prev?net.prev.sel[0]:sel[0],net.gch],stage:net.prev?net.prev.stage:stage,easy:net.prev?net.prev.easy:easy,delay:d};nSend(cfg);nBegin(0,cfg)}
 function nBegin(me,c){
