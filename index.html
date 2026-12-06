@@ -77,6 +77,11 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 .note{max-width:1180px;margin:10px auto 0;color:var(--mut);font-size:14px}
 /* スマホ横向き：ゲーム画面を全画面にして、十字キーとボタンを左右の下に半透明で重ねる */
 .lsx,.optsh{display:none}
+.nst{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);max-width:86%;background:#000c;color:#fff;border-radius:12px;padding:10px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.5;pointer-events:none}.nst[hidden]{display:none}
+.nrow{align-items:center}.nrow input{min-height:44px;width:7.5em;border-radius:10px;border:0;padding:0 12px;background:#fff;color:#2b2422;font:700 16px/1 "M PLUS Rounded 1c",sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.nmsg{flex-basis:100%;margin:0;color:#f3e6da;font-size:14px}.nmsg b{font-size:20px;letter-spacing:.14em;color:var(--or)}
+html.net [data-p1],html.net [data-p2],html.net [data-st],html.net [data-mode],html.net [data-lv],html.net #easy,html.net #rst,html.net #nHost,html.net #nJoin,html.net #nCode{opacity:.35}
+html:not(.nete) #nQuit,html:not(.neth) #nShare{display:none}
 html.ls .opts{display:none}
 html.ls.lsmenu .opts{display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#1b120cf5;
   padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -93,12 +98,13 @@ html.ls .pad{position:fixed;inset:0;z-index:51;margin:0;align-items:flex-end;poi
 html.ls .pad>*{pointer-events:auto;opacity:.6}
 html.ls .dp{width:min(150px,40vh);height:min(150px,40vh)}
 html.ls .knob{width:40%;height:40%;margin:-20%}
-html.ls .lsx{display:block;position:fixed;z-index:52;top:6px;left:50%;transform:translateX(-50%);height:30px;padding:0 12px;border-radius:15px;border:0;background:#0009;color:#fff;font:700 12px/1 "M PLUS Rounded 1c",sans-serif;opacity:.75}
+html.ls .lsx{display:block;position:fixed;z-index:52;top:30%;left:max(10px,env(safe-area-inset-left));height:32px;padding:0 12px;border-radius:16px;border:0;background:#0009;color:#fff;font:700 12px/1 "M PLUS Rounded 1c",sans-serif;opacity:.75}
 </style>
 <div class="cab">
   <div class="scr">
     <canvas id="cv" width="960" height="540" tabindex="0" aria-label="ゲーム画面"></canvas>
     <button class="lsx" id="lsX" aria-label="設定を開く">設定</button>
+    <div class="nst" id="nst" hidden role="status"></div>
     <button class="ov" id="ov"><b>クリックしてスタート</b><span>1P：矢印キーか WASD で移動、Z（F）＝弱、X（G）＝強、C（H）＝必殺</span></button>
   </div>
   <div class="pad" id="pad" hidden>
@@ -124,6 +130,16 @@ html.ls .lsx{display:block;position:fixed;z-index:52;top:6px;left:50%;transform:
       <button class="bt" data-lv="hard" aria-pressed="false">強い</button>
     </div>
   </div>
+  <div class="bar nrow">
+    <div class="seg" role="group" aria-label="オンライン対戦"><span class="lb">オンライン</span>
+      <button class="bt solo" id="nHost">部屋を作る</button>
+      <input id="nCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="コード" aria-label="部屋コード">
+      <button class="bt solo" id="nJoin">参加</button>
+      <button class="bt solo" id="nShare">招待リンクを送る</button>
+      <button class="bt solo" id="nQuit">切断</button>
+    </div>
+    <p class="nmsg" id="nMsg">離れた相手と対戦できます。自分の犬は「1P」で選んだキャラになります。</p>
+  </div>
   <div class="bar">
     <button class="bt solo" id="easy" aria-pressed="true">かんたん必殺</button>
     <button class="bt solo" id="dbg" aria-pressed="false">当たり判定・入力を表示</button>
@@ -136,7 +152,7 @@ html.ls .lsx{display:block;position:fixed;z-index:52;top:6px;left:50%;transform:
   </div>
   </div>
 </div>
-<p class="note">キーボード、ゲームパッド、スマホのタッチ操作で遊べます（タッチの十字キーは画面の下に出ます）。スマホは横向きにすると全画面になり、左右の親指で操作できます（上の「設定」で、横向きのままキャラやモードを変えられます）。3ラウンド制で2本先取した方の勝ち。設定はこのブラウザに保存されます。</p>
+<p class="note">キーボード、ゲームパッド、スマホのタッチ操作で遊べます（タッチの十字キーは画面の下に出ます）。スマホは横向きにすると全画面になり、左右の親指で操作できます（上の「設定」で、横向きのままキャラやモードを変えられます）。「オンライン」の「部屋を作る」で出たコードか招待リンクを相手に伝えると、離れた相手と対戦できます。3ラウンド制で2本先取した方の勝ち。設定はこのブラウザに保存されます。</p>
 </section>
 
 <section class="band" style="padding-top:8px">
@@ -259,6 +275,8 @@ const mkF=id=>{const ch=sel[id],C=CHARS[ch];return{id,ch,C,MS:{...BASEMV,...C.sp
 let P=[mkF(0),mkF(1)],projs=[],fx=[],hitfx=[],hitstop=0,shake=0,mode='cpu',debug=false,sound=true,voiceOn=true,started=false,easy=true,cpuLv='normal',bgmOn=true;
 let rs='intro',rt=0,round=1,timer=99*60,banner='',ko=false,endW=-1,fc=0,ac=null;
 const ai={q:[],hold:0,cur:0};
+/* オンライン対戦の状態。両方の端末で同じ入力を同じフレームに流して、同じ試合を再現する（ロックステップ方式） */
+const net={on:false,me:0,delay:4,ep:0,f:0,sent:0,in:[{},{}],raw:[0,0],hs:{},rh:{},stall:0,conn:null,peer:null,code:'',host:false,gch:'',prev:null};
 const AIL={easy:{cc:.1,blk:.1,aa:.04,fb:.012,inc:.05,hold:1.6},normal:{cc:.45,blk:.3,aa:.14,fb:.025,inc:.12,hold:1},hard:{cc:.85,blk:.6,aa:.35,fb:.035,inc:.3,hold:.7}};
 function newRound(){const w=[P[0].wins,P[1].wins];P=[mkF(0),mkF(1)];P[0].wins=w[0];P[1].wins=w[1];projs=[];fx=[];hitfx=[];hitstop=0;rt=0;timer=99*60;ko=false;banner='';ai.q=[];ai.hold=0;rs=mode==='dummy'?'fight':'intro'}
 function newMatch(){P=[mkF(0),mkF(1)];round=1;newRound()}
@@ -269,8 +287,8 @@ const KM=[{u:['KeyW','TouchU'],d:['KeyS','TouchD'],l:['KeyA','TouchL'],r:['KeyD'
 const KM1A={u:['KeyW','TouchU','ArrowUp'],d:['KeyS','TouchD','ArrowDown'],l:['KeyA','TouchL','ArrowLeft'],r:['KeyD','TouchR','ArrowRight'],a:['KeyF','TouchA','KeyZ','KeyK','Period'],b:['KeyG','TouchB','KeyX','KeyL','Slash'],s:['KeyH','TouchS','KeyC','Semicolon','Numpad3']};
 const GK=new Set([...KM.flatMap(m=>Object.values(m).flat()),...Object.values(KM1A).flat()]),held=new Set(),tap=new Set();
 function pads(){try{return navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]}catch(e){return[]}}
-function readInput(i,pl){
-  const m=i===0&&mode!=='vs'?KM1A:KM[i],h=k=>m[k].some(c=>held.has(c)||tap.has(c));
+function readInput(i,pl,mm){
+  const m=mm||(i===0&&mode!=='vs'?KM1A:KM[i]),h=k=>m[k].some(c=>held.has(c)||tap.has(c));
   let r=(h('u')?U:0)|(h('d')?D:0)|(h('l')?L:0)|(h('r')?R:0)|(h('a')?BL:0)|(h('b')?BH:0)|(h('s')?BS:0);
   const p=pl[i];
   if(p){const ax=p.axes[0]||0,ay=p.axes[1]||0,b=n=>!!(p.buttons[n]&&p.buttons[n].pressed);
@@ -418,9 +436,9 @@ function aiRaw(f,o){
 
 /* ---------- 1フレーム進める ---------- */
 function step(){
-  const pl=pads(),live=rs==='fight';
-  if(rs==='match'&&rt>90&&((readInput(0,pl)|readInput(1,pl))&(BL|BH)))newMatch();
-  const r0=live?readInput(0,pl):0,r1=!live?0:mode==='vs'?readInput(1,pl):mode==='cpu'?aiRaw(P[1],P[0]):0;
+  const pl=pads(),live=rs==='fight',nr=net.on?net.raw:null;
+  if(rs==='match'&&rt>90&&((nr?nr[0]|nr[1]:readInput(0,pl)|readInput(1,pl))&(BL|BH)))newMatch();
+  const r0=!live?0:nr?nr[0]:readInput(0,pl),r1=!live?0:nr?nr[1]:mode==='vs'?readInput(1,pl):mode==='cpu'?aiRaw(P[1],P[0]):0;
   feed(P[0],r0);feed(P[1],r1);tap.clear();
   tick++;
   if(sfz>0){sfz--;if(!sfz)cut=null;return}
@@ -629,7 +647,7 @@ let acc=0,last=performance.now();
 let lsPause=false;
 function loop(now){
   const dt=Math.min(100,now-last);last=now;
-  if(started&&!lsPause){acc+=dt;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;n++;fc++;if(!(rs==='end'&&ko&&rt<45&&fc%3))step()}}else fc++;
+  if(started&&(!lsPause||net.on)){acc+=dt;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;n++;fc++;if(!(rs==='end'&&ko&&rt<45&&fc%3)){if(!net.on)step();else if(!netStep()){acc=Math.min(acc,50);break}}}}else fc++;
   draw();if(fc%3===0)portrait();requestAnimationFrame(loop)}
 function begin(){if(!started){started=true;ov.hidden=true}if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});try{cv.focus({preventScroll:true})}catch(e){}}
 addEventListener('keydown',e=>{if(GK.has(e.code)){e.preventDefault();held.add(e.code);if(!e.repeat)tap.add(e.code);begin()}});
@@ -644,7 +662,7 @@ const mb=[...document.querySelectorAll('[data-mode]')],lb=[...document.querySele
 const easyB=document.getElementById('easy'),dbgB=document.getElementById('dbg'),mute=document.getElementById('mute'),bgmB=document.getElementById('bgm'),voiceB=document.getElementById('voice');
 const SK='wanfighter-settings';
 try{const v=JSON.parse(localStorage.getItem(SK)||'{}');if(CHARS[v.p1])sel[0]=v.p1;if(CHARS[v.p2])sel[1]=v.p2;if(['chigasaki','dogrun'].includes(v.stage))stage=v.stage;if(['cpu','vs','dummy'].includes(v.mode))mode=v.mode;if(AIL[v.lv])cpuLv=v.lv;if(typeof v.easy==='boolean')easy=v.easy;if(typeof v.sound==='boolean')sound=v.sound;if(typeof v.bgm==='boolean')bgmOn=v.bgm;if(typeof v.voice==='boolean')voiceOn=v.voice}catch(e){}
-function save(){try{localStorage.setItem(SK,JSON.stringify({mode,lv:cpuLv,easy,sound,bgm:bgmOn,voice:voiceOn,p1:sel[0],p2:sel[1],stage}))}catch(e){}}
+function save(){if(net.on)return;try{localStorage.setItem(SK,JSON.stringify({mode,lv:cpuLv,easy,sound,bgm:bgmOn,voice:voiceOn,p1:sel[0],p2:sel[1],stage}))}catch(e){}}
 function sync(){for(const x of p1b)x.setAttribute('aria-pressed',String(x.dataset.p1===sel[0]));for(const x of p2b)x.setAttribute('aria-pressed',String(x.dataset.p2===sel[1]));for(const x of stb)x.setAttribute('aria-pressed',String(x.dataset.st===stage));card();
   for(const x of mb)x.setAttribute('aria-pressed',String(x.dataset.mode===mode));for(const x of lb)x.setAttribute('aria-pressed',String(x.dataset.lv===cpuLv));
   easyB.setAttribute('aria-pressed',String(easy));dbgB.setAttribute('aria-pressed',String(debug));mute.setAttribute('aria-pressed',String(sound));bgmB.setAttribute('aria-pressed',String(bgmOn));voiceB.setAttribute('aria-pressed',String(voiceOn));save()}
@@ -657,6 +675,7 @@ bgmB.addEventListener('click',()=>{bgmOn=!bgmOn;sync();begin()});
 voiceB.addEventListener('click',()=>{voiceOn=!voiceOn;sync();begin();if(voiceOn)say(P[0],'wan')});
 document.getElementById('rst').addEventListener('click',()=>{newMatch();begin()});
 sync();
+let netRoom=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 /* タッチ操作：十字キーとボタンを 1P の仮想キーとして入力に流す */
 const pad=document.getElementById('pad'),dp=document.getElementById('dp'),knob=document.getElementById('knob'),DIRK=['TouchU','TouchD','TouchL','TouchR'];
 const tpress=k=>{if(!held.has(k))tap.add(k);held.add(k)};
@@ -675,15 +694,87 @@ for(const b of document.querySelectorAll('.tbtn')){const k=b.dataset.k,up=()=>{h
 pad.addEventListener('contextmenu',e=>e.preventDefault());
 const coarse=matchMedia('(pointer:coarse)').matches,padB=document.getElementById('padB');
 padB.addEventListener('click',()=>{if(pad.hidden)showPad();else pad.hidden=true;padB.setAttribute('aria-pressed',String(!pad.hidden));begin()});
-function showPad(){pad.hidden=false;padB.setAttribute('aria-pressed','true');ov.querySelector('b').textContent='タップしてスタート';ov.querySelector('span').textContent='十字キーとボタンで操作します。必殺ボタンだけで飛び道具、前＋必殺でスピンアタック。スマホは横向きにすると全画面で遊べます'}
+function showPad(){pad.hidden=false;padB.setAttribute('aria-pressed','true');if(netRoom)return;ov.querySelector('b').textContent='タップしてスタート';ov.querySelector('span').textContent='十字キーとボタンで操作します。必殺ボタンだけで飛び道具、前＋必殺でスピンアタック。スマホは横向きにすると全画面で遊べます'}
 if(coarse)showPad();addEventListener('touchstart',showPad,{once:true,passive:true});
 /* スマホ横向きの全画面モード：「設定」で対戦を一時停止して設定パネルを重ねる。縦向きに戻すと通常表示 */
 const lsM=matchMedia('(orientation:landscape) and (pointer:coarse) and (max-height:540px)'),root=document.documentElement;
-function lsMenu(open){lsPause=open&&root.classList.contains('ls');root.classList.toggle('lsmenu',lsPause);if(lsPause){held.clear();document.getElementById('opts').scrollTop=0}}
+function lsMenu(open){lsPause=open&&root.classList.contains('ls');root.classList.toggle('lsmenu',lsPause);if(lsPause){document.querySelector('.optsh b').textContent=net.on?'設定（対戦は続いています）':'設定（一時停止中）';held.clear();document.getElementById('opts').scrollTop=0}}
 function lsSync(){const on=lsM.matches;root.classList.toggle('ls',on);if(on){showPad();scrollTo(0,0)}else lsMenu(false)}
 lsM.addEventListener('change',lsSync);lsSync();
 document.getElementById('lsX').addEventListener('click',e=>{e.stopPropagation();lsMenu(true)});
 document.getElementById('lsClose').addEventListener('click',()=>{lsMenu(false);begin()});
+/* ---------- オンライン対戦 ----------
+   PeerJS（WebRTC）で2台を直接つなぎ、毎フレームの入力だけを送り合う。入力は net.delay フレーム先の分として送り、
+   両方の入力がそろったフレームだけ進める。乱数は種を合わせてあるので、同じ入力なら両方で同じ試合になる。 */
+const nst=document.getElementById('nst'),nMsg=document.getElementById('nMsg'),nCode=document.getElementById('nCode');let nstT=0;
+function nSay(html,ms){nst.innerHTML=html;nst.hidden=!html;clearTimeout(nstT);if(html&&ms)nstT=setTimeout(()=>{nst.hidden=true},ms)}
+function nInfo(html){nMsg.innerHTML=html}
+function nUi(){root.classList.toggle('net',net.on);root.classList.toggle('nete',!!net.peer);root.classList.toggle('neth',!!net.peer&&net.host&&!net.on&&!!net.code)}
+function nLib(){return window.Peer?Promise.resolve():new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>ok();s.onerror=()=>ng(new Error('lib'));document.head.appendChild(s)})}
+function nSend(m){try{if(net.conn&&net.conn.open)net.conn.send(m)}catch(e){}}
+function nClose(){const p=net.peer;net.peer=null;net.conn=null;net.code='';try{if(p)p.destroy()}catch(e){}}
+function nEnd(msg){const was=net.on;net.on=false;nClose();if(was){if(net.prev){mode=net.prev.mode;sel=net.prev.sel;stage=net.prev.stage;easy=net.prev.easy;net.prev=null}newMatch();sync();renderMoves()}nUi();nInfo(msg||'オンライン対戦を終了しました。');nSay(msg||'',msg?3500:0)}
+function nErr(e){const t=e&&e.type;nEnd(t==='peer-unavailable'?'その部屋が見つかりません。コードを確かめてください。':t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?'接続サーバーにつながりません。通信環境を確かめてください。':t==='browser-incompatible'?'このブラウザはオンライン対戦に対応していません。':'接続できませんでした。もう一度試してください。')}
+function nWire(c){net.conn=c;
+  c.on('open',()=>{if(!net.host){nInfo('部屋に入りました。対戦の準備をしています…');c.send({t:'hello',ch:sel[0]})}});
+  c.on('data',nData);c.on('close',()=>{if(net.conn===c)nEnd('相手との接続が切れました。')});c.on('error',()=>{if(net.conn===c)nEnd('相手との接続が切れました。')})}
+async function nHost(){if(net.peer)return;begin();net.host=true;nInfo('部屋を作っています…');nSay('部屋を作っています…');
+  try{await nLib()}catch(e){nEnd('オンライン対戦の部品を読み込めませんでした。通信環境を確かめてください。');return}
+  const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<5;i++)code+=AB[Math.random()*AB.length|0];
+  const p=net.peer=new Peer('wanfighter-'+code);nUi();
+  p.on('open',()=>{if(net.peer!==p)return;net.code=code;nUi();nInfo(`部屋コード <b>${code}</b> ／ 相手にこのコードか招待リンクを伝えてください。相手が入ると対戦が始まります。`);nSay(`部屋コード <b style="font-size:24px;letter-spacing:.14em">${code}</b><br>相手を待っています…`)});
+  p.on('connection',c=>{if(net.peer!==p)return;if(net.conn){try{c.close()}catch(e){}return}nWire(c)});
+  p.on('error',e=>{if(net.peer!==p)return;if(e.type==='unavailable-id'){nClose();nHost()}else nErr(e)});
+  p.on('disconnected',()=>{if(net.peer===p&&!net.on){try{p.reconnect()}catch(e){}}})}
+async function nJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(net.peer)return;if(code.length!==5){nInfo('5文字の部屋コードを入れてください。');return}
+  begin();net.host=false;nInfo('部屋につないでいます…');nSay('部屋につないでいます…');
+  try{await nLib()}catch(e){nEnd('オンライン対戦の部品を読み込めませんでした。通信環境を確かめてください。');return}
+  const p=net.peer=new Peer();nUi();
+  p.on('open',()=>{if(net.peer===p)nWire(p.connect('wanfighter-'+code,{reliable:true}))});
+  p.on('error',e=>{if(net.peer===p)nErr(e)})}
+function nData(m){if(!m||typeof m!=='object')return;
+  if(m.t==='i'){if(m.e===net.ep&&net.on)net.in[1-net.me][m.f]=m.r|0;return}
+  if(m.t==='c'){if(m.e===net.ep&&net.on){net.rh[m.f]=m.h;nCheck(m.f)}return}
+  if(net.host){
+    if(m.t==='hello'){net.gch=CHARS[m.ch]?m.ch:'tenten';nSend({t:'p',ts:performance.now()})}
+    else if(m.t==='q'){nStart(performance.now()-m.ts)}
+  }else{
+    if(m.t==='p')nSend({t:'q',ts:m.ts});
+    else if(m.t==='start'&&CHARS[m.sel[0]]&&CHARS[m.sel[1]])nBegin(1,m)}
+}
+function nStart(rtt){const d=Math.max(3,Math.min(12,Math.ceil((rtt||0)/2/16.7)+2)),cfg={t:'start',e:net.ep+1,sel:[net.prev?net.prev.sel[0]:sel[0],net.gch],stage:net.prev?net.prev.stage:stage,easy:net.prev?net.prev.easy:easy,delay:d};nSend(cfg);nBegin(0,cfg)}
+function nBegin(me,c){
+  if(!net.prev)net.prev={mode,sel:sel.slice(),stage,easy};
+  net.on=true;net.me=me;net.ep=c.e;net.delay=c.delay;net.f=0;net.sent=c.delay-1;net.in=[{},{}];net.hs={};net.rh={};net.stall=0;
+  for(let i=0;i<c.delay;i++){net.in[0][i]=0;net.in[1][i]=0}
+  mode='vs';sel=c.sel.slice();stage=['chigasaki','dogrun'].includes(c.stage)?c.stage:'chigasaki';easy=!!c.easy;
+  seed=20261206;tick=0;sfz=0;cut=null;hitstop=0;shake=0;acc=0;ai.q=[];ai.hold=0;held.clear();tap.clear();
+  newMatch();sync();renderMoves();if(!started){started=true;ov.hidden=true}lsMenu(false);nUi();
+  nInfo(`オンライン対戦中です。あなたは ${me+1}P（${me?'右':'左'}側の${CHARS[sel[me]].name}）。操作はいつもの 1P と同じです。`);
+  nSay(`対戦開始！ あなたは ${me+1}P（${me?'右':'左'}側の${CHARS[sel[me]].name}）`,2600)}
+function nHash(){let h=net.f|0;for(const f of P){h=(Math.imul(h,31)+Math.round(f.x*8))|0;h=(Math.imul(h,31)+Math.round(f.y*8))|0;h=(Math.imul(h,31)+f.hp)|0;h=(Math.imul(h,31)+f.sf)|0}return (Math.imul(h,31)+timer)|0}
+function nCheck(f){if(net.hs[f]===undefined||net.rh[f]===undefined)return;const bad=net.hs[f]!==net.rh[f];delete net.hs[f];delete net.rh[f];
+  if(bad&&net.host){nSay('試合の内容がずれたため、最初からやり直します',2600);nStart((net.delay-2)*2*16.7)}}
+/* 1フレーム進める。相手の入力がまだ届いていなければ進めずに待つ */
+function netStep(){const N=net.f;
+  if(net.sent<N+net.delay){const r=readInput(0,pads(),KM1A);tap.clear();net.sent=N+net.delay;net.in[net.me][net.sent]=r;nSend({t:'i',e:net.ep,f:net.sent,r})}
+  const a=net.in[0][N],b=net.in[1][N];
+  if(a===undefined||b===undefined){if(++net.stall===40)nSay('相手の通信を待っています…');return false}
+  if(net.stall>=40)nSay('');net.stall=0;net.raw[0]=a;net.raw[1]=b;step();delete net.in[0][N];delete net.in[1][N];net.f++;
+  if(net.f%120===0){const h=nHash();net.hs[net.f]=h;nSend({t:'c',e:net.ep,f:net.f,h});nCheck(net.f)}
+  return true}
+document.getElementById('nHost').addEventListener('click',()=>{if(net.on||net.peer)nInfo('すでに部屋があります。やり直すときは「切断」を押してください。');else nHost()});
+document.getElementById('nJoin').addEventListener('click',()=>{if(net.on||net.peer)nInfo('すでに接続中です。やり直すときは「切断」を押してください。');else nJoin(nCode.value)});
+nCode.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')document.getElementById('nJoin').click()});nCode.addEventListener('keyup',e=>e.stopPropagation());
+document.getElementById('nQuit').addEventListener('click',()=>nEnd('オンライン対戦を終了しました。'));
+document.getElementById('nShare').addEventListener('click',async()=>{const url=location.origin+location.pathname+'?room='+net.code;
+  try{if(navigator.share){await navigator.share({title:'わんわんファイター',text:'わんわんファイターで対戦しよう！',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);nInfo(`招待リンクをコピーしました。部屋コード <b>${net.code}</b>`)}catch(e){nInfo(`このリンクを相手に送ってください：${url}`)}});
+/* オンライン対戦中は、試合の内容が変わる設定を変えられないようにする（両方の端末で同じ試合にするため） */
+document.addEventListener('click',e=>{if(!net.on)return;const t=e.target.closest&&e.target.closest('[data-p1],[data-p2],[data-st],[data-mode],[data-lv],#easy,#rst');if(t){e.stopPropagation();e.preventDefault();nInfo('オンライン対戦中は、キャラ・ステージ・モードなどは変えられません。「切断」すると変えられます。')}},true);
+if(netRoom){nCode.value=netRoom;ov.querySelector('b').textContent=(coarse?'タップ':'クリック')+'してオンライン対戦に参加';ov.querySelector('span').textContent=`部屋 ${netRoom} に入ります。自分の犬は「1P」で選んだキャラになります`;
+  ov.addEventListener('click',()=>{const r=netRoom;netRoom='';if(r)nJoin(r)})}
+
 /* キャラクターシート：ゲーム本体と同じ描画関数で描く */
 /* キャラクター紹介：全キャラ分のカードを作り、ゲームと同じスプライトで動かす */
 const cardsEl=document.getElementById('cards'),esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
