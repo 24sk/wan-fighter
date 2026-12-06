@@ -54,7 +54,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
 html.lsq #lsOn{display:inline-block}
 html.ls,html.ls body{overflow:hidden;overscroll-behavior:none}
 html.ls .scr{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0;background:#000}
-html.ls .scr canvas{object-fit:contain}
+html.ls .scr canvas{inset:0;margin:auto;width:min(100vw,177.78vh);height:min(100vh,56.25vw);width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)}
 html.ls .pad{position:fixed;inset:0;z-index:51;margin:0;align-items:flex-end;pointer-events:none;
   padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 html.ls .pad>*{pointer-events:auto;opacity:.6}
