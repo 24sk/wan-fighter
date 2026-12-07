@@ -19,5 +19,6 @@ function portrait(){for(const {ch,g:g2} of PTS){const C=CHARS[ch];
     g2.font='18px DotGothic16, sans-serif';g2.textAlign='center';g2.fillStyle='#fff3df';g2.fillText(lb,x,356)}}
 }
 function card(){renderMoves()}
+const dmgOf=m=>{const x=m.proj||m;return x.dmg+(x.multi?'×'+x.multi:'')};
 function renderMoves(){const C=CHARS[sel[0]];document.getElementById('mv-name').textContent=C.name;
-  document.getElementById('mvt').innerHTML=Object.values({...BASEMV,...C.sp}).map(m=>`<tr><td>${m.n}</td><td>${m.c}</td><td class="n">${m.su+1}F</td><td class="n">${m.ac||'—'}</td><td class="n">${m.air?'着地まで':m.rc}</td><td class="n">${m.hv?`弱${(m.proj||m).dmg}／強${m.hv.dmg}`:(m.proj||m).dmg}${(m.proj||m).multi?'×'+(m.proj||m).multi:''}</td><td>${LV[m.lv]}</td><td>${m.chain?'連打・必殺技':m.cancel?'必殺技':'—'}</td></tr>`).join('')}
+  document.getElementById('mvt').innerHTML=Object.values({...BASEMV,...C.sp}).map(m=>`<tr><td>${m.n}</td><td>${m.c}</td><td class="n">${m.su+1}F</td><td class="n">${m.hv&&m.hv.ac?`${m.ac}／${m.hv.ac}`:m.ac||'—'}</td><td class="n">${m.air?'着地まで':m.rc}</td><td class="n">${m.hv?`弱${dmgOf(m)}／強${dmgOf({...m,...m.hv})}`:dmgOf(m)}</td><td>${LV[m.lv]}</td><td>${m.chain?'連打・必殺技':m.cancel?'必殺技':'—'}</td></tr>`).join('')}

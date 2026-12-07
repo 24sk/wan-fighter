@@ -28,7 +28,8 @@ function adv(f){
       if(f.sf===1){if(f.mv==='fb')say(f,f.C.vo?.fb||'wan');else if(f.mv==='up')say(f,f.C.vo?.up||'grr');else if(f.mv==='dp')say(f,f.C.vo?.dp||'arf');else if(f.mv==='sH'&&rnd()<.35)say(f,'arf')}
       if(m.proj&&f.sf===m.su)spawn(f,m.hv&&f.spH?{...m.proj,...m.hv}:m.proj);
       if(m.rise&&f.sf===m.su){f.vy=-m.rise;f.vx=m.fwd*f.face;f.y=GY-1;noise(.12,.16,2400);snd(300,.18,'square',.04,1100)}
-      if(m.dash){if(f.sf>=m.su&&f.sf<m.su+m.ac)f.vx=m.dash*f.face;else if(f.sf===m.su+m.ac)f.vx=0}
+      if(m.dash){if(f.sf>=m.su&&f.sf<m.su+m.ac)f.vx=m.dash*f.face;else if(f.sf===m.su+m.ac)f.vx=m.float?f.vx*.3:0}
+      if(m.float&&f.sf===m.su){f.y=GY-1;noise(.3,.14,900)}
       if(m.multi&&f.hitDone&&f.hits<m.multi&&--f.rehit<=0)f.hitDone=false;
       if(m.air){if(f.sf>=m.su+m.ac){f.st='air';f.mv=null}}
       else if(f.sf>=m.su+m.ac+m.rc&&f.y>=GY){f.st='idle';f.mv=null}
@@ -44,13 +45,16 @@ function adv(f){
 function phys(f){
   const walking=f.st==='walkF'||f.st==='walkB';
   f.x+=f.vx;
+  /* 竜巻スピン中は重力をかけず、float の高さまで浮いたまま進む */
+  if(spinning(f)){f.y+=(GY-f.MS[f.mv].float-f.y)*.35;f.vy=0;f.x=Math.max(SL,Math.min(SR,f.x));return}
   if(f.y<GY){f.vy+=GRAV;f.y+=f.vy;if(f.y>=GY){f.y=GY;f.vy=0;land(f)}}
   else if(!walking)f.vx*=.8;
   f.x=Math.max(SL,Math.min(SR,f.x));
 }
+const spinning=f=>{if(f.st!=='attack'||!f.mv)return false;const m=f.MS[f.mv];return !!m.float&&f.sf>=m.su&&f.sf<m.su+m.ac};
 function land(f){
   if(f.st==='fall'){f.st=f.hp<=0?'ko':'down';f.sf=0;f.vx=0;shake=Math.max(shake,5);snd(80,.12,'triangle',.12);noise(.14,.22,400);return}
-  if(f.st==='attack'||f.st==='air'){f.lag=f.mv&&f.MS[f.mv].rise?f.MS[f.mv].rc:3;f.st='land';f.sf=0;f.mv=null;f.vx=0}
+  if(f.st==='attack'||f.st==='air'){const lm=f.mv&&f.MS[f.mv];f.lag=lm&&(lm.rise||lm.float)?lm.rc:3;f.st='land';f.sf=0;f.mv=null;f.vx=0}
 }
 function separate(){
   const [a,b]=P;if(['down','ko'].includes(a.st)||['down','ko'].includes(b.st)||Math.abs(a.y-b.y)>95)return;

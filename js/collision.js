@@ -29,7 +29,7 @@ function spawn(f,p){projs.push({o:f.id,x:f.x+f.face*(p.big?95:80),y:f.y-64,vx:p.
 function updProj(){
   for(const p of projs){p.x+=p.vx;p.t++}
   for(let i=0;i<projs.length;i++)for(let j=i+1;j<projs.length;j++){const a=projs[i],b=projs[j];if(a.o!==b.o&&Math.abs(a.x-b.x)<(a.m.big||b.m.big?70:40)&&Math.abs(a.y-b.y)<40){if(!a.m.big)a.dead=1;if(!b.m.big)b.dead=1;burst((a.x+b.x)/2,a.y,'#fff',12);snd(420,.1,'triangle',.05)}}
-  for(const p of projs){if(p.dead)continue;const f=P[1-p.o],hu=hurt(f);
+  for(const p of projs){if(p.dead)continue;const f=P[1-p.o],hu=spinning(f)?null:hurt(f);
     const pb=p.m.big?{x:p.x-42,y:p.y-38,w:84,h:76}:{x:p.x-26,y:p.y-24,w:52,h:48};
     if(p.m.multi){if(p.cd>0)p.cd--;else if(hu&&ovl(pb,hu)){p.hits++;p.cd=p.m.gap;const last=p.hits>=p.m.multi;apply(P[p.o],f,{...p.m,kd:last,launch:last},p.x,p.y,Math.sign(p.vx),true);if(last)p.dead=1}}
     else if(hu&&ovl(pb,hu)){p.dead=1;apply(P[p.o],f,p.m,p.x,p.y,Math.sign(p.vx),true)}
