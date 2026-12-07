@@ -11,18 +11,39 @@
 - 必殺技：↓↘→＋弱か強（飛び道具）、↓↙←＋弱か強（スピンアタック）、→↓↘＋弱か強（昇り技ライジング。出始め無敵の対空技）
 - 超必殺技：体力3割以下で ↓↘→↓↘→＋弱か強（かんたん必殺オンなら弱＋強の同時押し）
 
-## ファイル
+## ファイル構成
 
-| ファイル | 内容 |
-|---|---|
-| `index.html` | ゲーム本体（HTML / CSS / JavaScript を1ファイルに収録） |
-| `honyo_atlas.png` / `tenten_atlas.png` | キャラのスプライトシート |
-| `honyo_portrait.jpg` / `tenten_portrait.jpg` | キャラ紹介とカットイン用の顔イラスト |
-| `ogp.png` | SNS などでシェアしたときに出る画像（1200×630） |
-| `favicon.ico` / `favicon-32.png` | ブラウザのタブに出るアイコン |
-| `apple-touch-icon.png` / `icon-192.png` / `icon-512.png` / `manifest.webmanifest` | スマホのホーム画面に追加したときのアイコンと設定 |
+```
+index.html              ページ本体（HTML のみ）
+css/style.css           見た目（スタイル）
+js/                     ゲームの処理。index.html の下から、この順番で読み込む
+  config.js             基本の定数（画面サイズ・地面の高さ・入力ビット）、キャンバス、乱数
+  chars.js              フレームデータ：共通の通常技（BASEMV）とキャラごとのデータ・必殺技（CHARS）
+  state.js              試合の状態（キャラ・ファイター・ラウンド・オンライン対戦の状態）
+  input.js              キーボード・ゲームパッドの読み取りとコマンド判定
+  fighter.js            ファイターの状態遷移（ステートマシン）と物理
+  collision.js          当たり判定・ガード・ダメージ・飛び道具
+  cpu.js                CPU の思考
+  step.js               1フレーム進める処理とラウンドの進行
+  effects.js            パーティクル、効果音、鳴き声の合成、BGM
+  stage.js              ステージの背景
+  render.js             スプライトの切り出しと画面の描画
+  cards.js              キャラクター紹介カードと技表
+  ui.js                 メインループ、設定ボタン、タッチパッド、スマホ横向き
+  online.js             オンライン対戦
+  main.js               起動
+assets/
+  sprites/              キャラのスプライトシート（*_atlas.png）
+  portraits/            キャラ紹介とカットイン用の顔イラスト（*_portrait.jpg）
+  icons/                ブラウザのタブやホーム画面に出るアイコン
+  ogp.png               SNS などでシェアしたときに出る画像（1200×630）
+favicon.ico / apple-touch-icon.png   ブラウザが決まった場所を探しに来るアイコン（ルートに置く）
+manifest.webmanifest    スマホのホーム画面に追加したときの設定
+```
 
-ビルドは不要です。GitHub Pages で `main` ブランチのルートを公開すれば、そのまま動きます。
+JavaScript はモジュールではなく普通の `<script>` で読み込んでいるので、ファイル同士で定数や関数をそのまま共有しています。後のファイルは前のファイルの中身を使うため、読み込む順番は変えないでください。
+
+ビルドは不要です（`index.html` をブラウザで直接開いても遊べます）。GitHub Pages で `main` ブランチのルートを公開すれば、そのまま動きます。
 
 ## オンライン対戦の仕組み
 

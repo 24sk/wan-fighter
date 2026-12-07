@@ -1,0 +1,79 @@
+/* VOICE: 遊び心のあるゲーセンの試作機。説明は短く、遊べることが主役。
+   IDEA: ドッグランの片隅に置かれたアーケード筐体。
+   PICTURE: 夕方のドッグランで向き合う2匹（仮の箱の犬）— ゲーム画面そのもの。
+   COLOUR and TYPE: 柴オレンジが主役、筐体チャコール、空色をアクセントに。DotGothic16 と M PLUS Rounded 1c。
+   LAYOUT: 小さな見出し → 筐体の中のゲーム → 操作ボタン → 操作方法と技表 → 仕組み。600px 未満は縦積み。 */
+:root{color-scheme:light dark;--bg:light-dark(#fff3e4,#1d1512);--ink:light-dark(#2a1c14,#f6e9dc);--mut:light-dark(#7a6253,#bca795);--or:#f08a3a;--cab:#2b2422;--sky:#2f9bd0;--line:light-dark(#ecd3b8,#3d2e26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:DotGothic16,"M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}.wrap{max-width:1180px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hd{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}.hd h1{font-size:clamp(28px,4vw,44px)}.hd p{margin:0;color:var(--mut)}
+
+.cab{max-width:1180px;margin:0 auto;background:var(--cab);border-radius:22px;padding:clamp(8px,1.6vw,18px);box-shadow:0 22px 44px -22px #000a,inset 0 2px 0 #ffffff1c}
+.scr{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1a120d}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.ov{position:absolute;inset:0;width:100%;display:grid;place-items:center;align-content:center;gap:6px;background:#1b120cc4;color:#fff;border:0;font:inherit;cursor:pointer;text-align:center;padding:16px}
+.ov b{font:400 clamp(24px,4.4vw,44px)/1.1 DotGothic16,sans-serif}.ov span{opacity:.88;font-size:15px}.ov[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.seg{display:flex;flex-wrap:wrap;background:#00000045;border-radius:12px;padding:4px;gap:4px}
+.bt{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:transparent;color:#f3e6da;font:700 15px/1 "M PLUS Rounded 1c",sans-serif;cursor:pointer}
+.bt[aria-pressed=true]{background:var(--or);color:#2a1406}.bt.solo{background:#ffffff16}.bt.solo[aria-pressed=true]{background:var(--sky);color:#06202d}
+.bt:focus-visible{outline:3px solid var(--sky);outline-offset:2px}.sp{flex:1}.lb{align-self:center;padding:0 6px 0 10px;color:#bfae9f;font-size:13px;font-weight:700}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px;padding:6px 4px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pad[hidden]{display:none}.pad *{touch-action:none}
+.dp{position:relative;width:150px;height:150px;flex:none;border-radius:50%;background:radial-gradient(circle,#3a312e 0 30%,#1e1917 31% 100%);box-shadow:inset 0 3px 0 #ffffff14}
+.knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:var(--or);box-shadow:0 4px 0 #a2521c;pointer-events:none}
+.tb{display:grid;grid-template-columns:repeat(2,76px);gap:12px}
+.tbtn{width:76px;height:76px;border-radius:50%;border:0;background:#f3e6da;color:#2b2422;font:800 20px/1 "M PLUS Rounded 1c",sans-serif;box-shadow:0 5px 0 #b9a493}
+.tbtn.sp{grid-column:span 2;width:100%;height:56px;border-radius:28px;background:var(--sky);color:#06202d;box-shadow:0 5px 0 #1d6b91}
+.tbtn.on{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+.note{max-width:1180px;margin:10px auto 0;color:var(--mut);font-size:14px}
+/* スマホ横向き：ゲーム画面を全画面にして、十字キーとボタンを左右の下に半透明で重ねる */
+.lsx,.optsh{display:none}
+.nst{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);max-width:86%;background:#000c;color:#fff;border-radius:12px;padding:10px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.5;pointer-events:none}.nst[hidden]{display:none}
+.nrow{align-items:center}.nrow input{min-height:44px;width:7.5em;border-radius:10px;border:0;padding:0 12px;background:#fff;color:#2b2422;font:700 16px/1 "M PLUS Rounded 1c",sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.nmsg{flex-basis:100%;margin:0;color:#f3e6da;font-size:14px}.nmsg b{font-size:20px;letter-spacing:.14em;color:var(--or)}
+html.net [data-p1],html.net [data-p2],html.net [data-st],html.net [data-mode],html.net [data-lv],html.net #easy,html.net #rst,html.net #nHost,html.net #nJoin,html.net #nCode{opacity:.35}
+html:not(.nete) #nQuit,html:not(.neth) #nShare{display:none}
+html.ls .opts{display:none}
+html.ls.lsmenu .opts{display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#1b120cf5;
+  padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+html.ls.lsmenu .optsh{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:1;padding:8px 0;background:#1b120c;color:#fff}
+html.ls.lsmenu .optsh b{font:400 22px/1 DotGothic16,sans-serif}
+html.ls.lsmenu .optsh .bt{background:var(--or);color:#2a1406}
+html.ls.lsmenu .opts .bar{margin-top:8px}
+html.ls.lsmenu .lsx{display:none}
+html.ls,html.ls body{overflow:hidden;overscroll-behavior:none}
+html.ls .scr{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0;background:#000}
+html.ls .scr canvas{inset:0;margin:auto;width:min(100vw,177.78vh);height:min(100vh,56.25vw);width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)}
+html.ls .pad{position:fixed;inset:0;z-index:51;margin:0;align-items:flex-end;pointer-events:none;
+  padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+html.ls .pad>*{pointer-events:auto;opacity:.6}
+html.ls .dp{width:min(150px,40vh);height:min(150px,40vh)}
+html.ls .knob{width:40%;height:40%;margin:-20%}
+html.ls .lsx{display:block;position:fixed;z-index:52;top:30%;left:max(10px,env(safe-area-inset-left));height:32px;padding:0 12px;border-radius:16px;border:0;background:#0009;color:#fff;font:700 12px/1 "M PLUS Rounded 1c",sans-serif;opacity:.75}
+
+.ch+.ch{margin-top:28px}.ch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.ch h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
+.ptw{position:relative;aspect-ratio:960/400;border-radius:18px;overflow:hidden;background:#1c1f3a}.ptw canvas{position:absolute;inset:0;width:100%;height:100%}
+.pf{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px 14px}.pf dt{color:var(--mut);font-size:14px;padding-top:2px}.pf dd{margin:0}
+@media(max-width:860px){.ch{grid-template-columns:minmax(0,1fr)}}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,44px)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h2{font-size:26px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:13px}td.n,th.n{text-align:right;white-space:nowrap}
+kbd{font:700 13px/1 "M PLUS Rounded 1c",sans-serif;background:var(--cab);color:#fff;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.sm{color:var(--mut);font-size:14px;margin:10px 0 0}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+
+.arch h2{font-size:26px;margin-bottom:6px}.arch>p{margin:0 0 14px;color:var(--mut);max-width:70ch}
+.ly{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ly li{display:grid;grid-template-columns:11em minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.ly b{font-weight:800}.ly small{font-weight:400;color:var(--mut);font-size:13px}.ly span{max-width:72ch}
+@media(max-width:600px){.ly li{grid-template-columns:minmax(0,1fr)}}
