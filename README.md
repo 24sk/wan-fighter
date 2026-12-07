@@ -25,7 +25,7 @@ js/                     ゲームの処理。index.html の下から、この順
   collision.js          当たり判定・ガード・ダメージ・飛び道具
   cpu.js                CPU の思考
   step.js               1フレーム進める処理とラウンドの進行
-  effects.js            パーティクル、効果音、鳴き声の合成、BGM
+  effects.js            パーティクル、効果音、鳴き声の合成、ステージごとの BGM
   stage.js              ステージの背景
   render.js             スプライトの切り出しと画面の描画
   cards.js              キャラクター紹介カードと技表

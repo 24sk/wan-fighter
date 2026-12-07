@@ -53,9 +53,32 @@ function say(f,kind){const [txt,parts]=VOICE[kind],f0=f.C.voice*(f.v==='alt'?.88
   if(parts[0][2]){parts.forEach(([dl,d,syl,pm],i)=>nyo(f0*.75*pm,d,.28,dl,syl,parts.length>1&&i===parts.length-1));return}
   for(const [dl,d] of parts)bark(f0,d,kind==='grr'?.28:.22,dl,kind==='wanwan'||kind==='arf'?'wan':kind)}
 function noise(d,v,fq){if(!ac||!sound)return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;src.buffer=nb;bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(bp).connect(g).connect(ac.destination);src.start(t);src.stop(t+d+.02)}catch(e){}}
-/* BGM：小さなチップチューンを先読みでスケジュール */
-const MEL=[12,null,15,12,10,null,7,10,12,null,15,17,19,null,17,15,12,null,15,12,10,null,7,5,7,null,10,7,3,null,null,null];
-const BASS=[0,null,12,null,0,null,12,null,-4,null,8,null,-2,null,10,null];
-let bgmNext=0,bgmStep=0;
+/* BGM：ステージごとの小さなチップチューンを先読みでスケジュール。
+   音の高さは半音の数（mel は A3＝220Hz、bass は A2＝110Hz が 0）、null は休み。1マス＝8分音符 */
+/* 茅ヶ崎の海辺：ニ長調の明るいサーフ風。三角波のメロディと、波打ち際のようなハイハット */
+const BGM_CHIGA_CH=[[5,12],[-2,5],[0,7],[5,12],[2,9],[-2,5],[0,7],[5,12]];/* 1小節ごとの [ルート, 5度]：D G A D Bm G A D */
+const BGM={
+  chigasaki:{bpm:132,lead:'triangle',lv:.05,sparkle:1,drums:1,
+    mel:[17,null,14,12,9,null,12,14, 17,null,19,17,14,null,12,null, 16,null,12,9,7,null,9,12, 14,null,12,9,5,null,null,null,
+         14,null,17,14,21,null,19,17, 19,null,17,14,10,null,12,14, 16,null,19,16,12,null,16,19, 17,null,null,12,17,null,null,null],
+    bass:BGM_CHIGA_CH.flatMap(([r,f])=>[r,null,r+12,null,f,null,r+12,f])},
+  /* ドッグラン：イ短調の元気なチップチューン（最初からある曲） */
+  dogrun:{bpm:148,lead:'square',lv:.016,
+    mel:[12,null,15,12,10,null,7,10,12,null,15,17,19,null,17,15,12,null,15,12,10,null,7,5,7,null,10,7,3,null,null,null],
+    bass:[0,null,12,null,0,null,12,null,-4,null,8,null,-2,null,10,null]}
+};
+let bgmNext=0,bgmStep=0,bgmCur='';
 function tone(fr,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
-setInterval(()=>{if(!ac||!bgmOn||!started||document.hidden)return;try{const now=ac.currentTime,sp=60/148/2;if(bgmNext<now)bgmNext=now+.05;while(bgmNext<now+.25){const m=MEL[bgmStep%32],b=BASS[bgmStep%16];if(m!=null)tone(220*2**(m/12),bgmNext,sp*.85,'square',.016);if(b!=null)tone(110*2**(b/12),bgmNext,sp*.9,'triangle',.06);bgmNext+=sp;bgmStep++}}catch(e){}},60);
+/* 打楽器：k＝キック（低い音を急に下げる）、h＝ハイハット（高い音だけ通したノイズ） */
+function drum(k,t){if(k==='k'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16);return}
+  if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const n=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nb;hp.type='highpass';hp.frequency.value=7000;g.gain.setValueAtTime(.018,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(hp).connect(g).connect(ac.destination);n.start(t);n.stop(t+.06)}
+setInterval(()=>{if(!ac||!bgmOn||!started||document.hidden)return;try{
+  const B=BGM[stage]||BGM.chigasaki,now=ac.currentTime,sp=60/B.bpm/2;
+  if(bgmCur!==stage){bgmCur=stage;bgmStep=0;bgmNext=now+.05}/* ステージが変わったら新しい曲を頭から */
+  if(bgmNext<now)bgmNext=now+.05;
+  while(bgmNext<now+.25){const i=bgmStep,m=B.mel[i%B.mel.length],b=B.bass[i%B.bass.length];
+    if(m!=null){tone(220*2**(m/12),bgmNext,sp*.85,B.lead,B.lv);if(B.sparkle)tone(440*2**(m/12),bgmNext,sp*.5,'sine',.012)}
+    if(b!=null)tone(110*2**(b/12),bgmNext,sp*.9,'triangle',.06);
+    if(B.drums){if(i%8===0||i%8===5)drum('k',bgmNext);if(i%2)drum('h',bgmNext)}
+    bgmNext+=sp;bgmStep++}}catch(e){}},60);
