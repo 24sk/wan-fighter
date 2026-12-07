@@ -14,9 +14,17 @@ function portrait(){for(const {ch,g:g2} of PTS){const C=CHARS[ch];
   if(C.pimg&&C.pimg.complete&&C.pimg.naturalWidth){g2.fillStyle='#f6c64a';g2.fillRect(20,26,328,348);g2.drawImage(C.pimg,24,30,320,340)}
   g2.textAlign='left';g2.fillStyle='#ffd23f';g2.font='52px DotGothic16, sans-serif';g2.fillText(C.en,388,86);
   g2.fillStyle='#fff3df';g2.font='20px DotGothic16, sans-serif';g2.fillText(`${C.name} ／ ${C.prof[0]} ／ ${C.prof[1]}`,390,122);
-  const poses=[['待機','idle'+Math.floor(fc/24)%2,430,.82],['強パンチ','hp1',540,.82],[C.sp.fb.n,'wave1',660,.82],['スピン','spin'+(1+Math.floor(fc/5)%3),815,.78],['勝利','win',915,.7]];
-  for(const [lb,n,x,sc] of poses){g2.fillStyle='#00000040';g2.beginPath();g2.ellipse(x,318,40,6,0,0,7);g2.fill();spr(g2,ch,'n',n,x,318,1,sc);
-    g2.font='18px DotGothic16, sans-serif';g2.textAlign='center';g2.fillStyle='#fff3df';g2.fillText(lb,x,356)}}
+  /* 待機・3つの必殺技・勝利を並べる。スピンとライジングは浮いた高さで描き、地面に影を落とす。
+     技名はキャラ名を省いても5文字以上残るときだけ省く（ホニョスピンアタック→スピンアタック、ホニョ波はそのまま） */
+  const sn=n=>{const t=n.replace(C.name,'').replace(/^・/,'');return t.length>=5?t:n},sc=.72,
+    bob=Math.abs(Math.sin(fc/14)),
+    poses=[['待機','idle'+Math.floor(fc/24)%2,425,0],[sn(C.sp.fb.n),'wave1',535,0],[sn(C.sp.up.n),'spin'+(1+Math.floor(fc/5)%3),690,C.sp.up.float*.7],
+      [sn(C.sp.dp.n),'hk1',815,18+bob*26],['勝利','win',915,0]];
+  for(const [lb,n,x,up] of poses){const y=318-up;
+    g2.fillStyle='#00000040';g2.beginPath();g2.ellipse(x,318,40*(1-up/160),6,0,0,7);g2.fill();
+    if(n==='hk1'){g2.save();g2.globalAlpha=.75;spr(g2,ch,'n','fxHK',x+26,y-28,1,sc*.9);g2.restore()}
+    spr(g2,ch,'n',n,x,y,1,sc);
+    g2.font='16px DotGothic16, sans-serif';g2.textAlign='center';g2.fillStyle='#fff3df';g2.fillText(lb,x,356)}}
 }
 function card(){renderMoves()}
 const dmgOf=m=>{const x=m.proj||m;return x.dmg+(x.multi?'×'+x.multi:'')};
