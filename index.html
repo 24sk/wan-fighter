@@ -187,7 +187,7 @@ kbd{font:700 13px/1 "M PLUS Rounded 1c",sans-serif;background:var(--cab);color:#
       <tr><td>必殺（かんたん必殺オン時）</td><td><kbd>H</kbd>（1人のときは <kbd>C</kbd> も可）</td><td><kbd>;</kbd> またはテンキー <kbd>3</kbd></td></tr>
       <tr><td>ガード</td><td colspan="2">相手と反対方向に入れる。しゃがみガードは斜め後ろ下</td></tr>
     </tbody></table>
-    <p class="sm">ゲームパッドは十字キーかスティックで移動、A・X が弱、B・Y が強です、LB・RB が必殺です（1台目が 1P、2台目が 2P）。「かんたん必殺」がオンのときは、必殺ボタンだけで飛び道具（ホニョ波・テンテンウェーブ。強と同じ性能）、前を入れながら必殺でスピンアタックが出ます（こちらも強と同じ性能）。↓→＋ボタン（↘なし）でも飛び道具になり、コマンドの受付時間も長くなります。ジャンプは踏み切りまでの約4フレーム（0.07秒）の間なら方向を足せるので、上を先に押してから前を足しても前ジャンプになります。弱パンチ・弱キック・強パンチが当たった直後に必殺技を入力すると、必殺技でキャンセルできます。</p>
+    <p class="sm">ゲームパッドは十字キーかスティックで移動、A・X が弱、B・Y が強です、LB・RB が必殺です（1台目が 1P、2台目が 2P）。「かんたん必殺」がオンのときは、必殺ボタンだけで飛び道具（ホニョ波・テンテンウェーブ。強と同じ性能）、前を入れながら必殺でスピンアタック、下を入れながら必殺で昇り技（ライジング）が出ます（どちらも強と同じ性能）。↓→＋ボタン（↘なし）でも飛び道具になり、コマンドの受付時間も長くなります。ジャンプは踏み切りまでの約4フレーム（0.07秒）の間なら方向を足せるので、上を先に押してから前を足しても前ジャンプになります。弱パンチ・弱キック・強パンチが当たった直後に必殺技を入力すると、必殺技でキャンセルできます。</p>
   </div>
   <div>
     <h2>技表（<span id="mv-name">ホニョ</span>）</h2>
@@ -199,6 +199,7 @@ kbd{font:700 13px/1 "M PLUS Rounded 1c",sans-serif;background:var(--cab);color:#
       <tr><td>連打からの飛び道具</td><td>↓＋弱 → ↓＋弱 → ↓↘→＋強</td></tr>
       <tr><td>強パンチからスピン</td><td>強 → すぐ ↓↙←＋強</td></tr>
       <tr><td>飛び込みからの3段</td><td>ジャンプ中に強 → 着地して強 → ↓↘→＋強</td></tr>
+      <tr><td>飛び込みを落とす</td><td>相手のジャンプに合わせて →↓↘＋強（出始めは無敵）</td></tr>
       <tr><td>かんたん必殺の場合</td><td>↓＋弱 → 必殺ボタン（前を入れながらでスピン）</td></tr>
     </tbody></table>
     <h2 style="font-size:22px;margin:22px 0 8px">超必殺技</h2>
@@ -247,24 +248,27 @@ const BASEMV={
 };
 /* キャラごとのデータ：必殺技（sp）だけ差し替えれば、技の性能も名前も変えられる。
    飛び道具（fb）とスピン（up）は、そのままの値が弱ボタン版で、強ボタン・必殺ボタン版は hv の値で上書きする
-   （fb は弾速 vx と威力 dmg、up は突進速度 dash と威力 dmg） */
+   （fb は弾速 vx と威力 dmg、up は突進速度 dash と威力 dmg、dp は跳び上がる強さ rise・前への速さ fwd・威力 dmg・無敵 inv）。
+   dp（昇り技）は跳び上がって攻撃し、着地後に rc フレーム動けない */
 const CHARS={
-  honyo:{name:'ホニョ',en:'HONYO',atlas:'honyo_atlas.png',portrait:'honyo_portrait.jpg',walk:3.2,back:2.6,voice:680,vo:{fb:'nyo',up:'honyonyonyo'},alt:'キャラメル色',
+  honyo:{name:'ホニョ',en:'HONYO',atlas:'honyo_atlas.png',portrait:'honyo_portrait.jpg',walk:3.2,back:2.6,voice:680,vo:{fb:'nyo',up:'honyonyonyo',dp:'honyo'},alt:'キャラメル色',
     prof:['ポメラニアン×マルチーズ','2歳の男の子','白いふわふわの毛と、銀色まじりの長い垂れ耳。背中に乗るしっぽ。'],
-    spDesc:'超必殺技ホニョ・メガ波（巨大な肉球弾が5回ヒット）、ホニョ波（重くて遅い肉球弾）、ホニョスピンアタック（出始め無敵の回転突進）',
-    note:{fb:'重くて遅い肉球弾。威力が高い。弱は遅く、強は速くて威力も上がる',up:'出始めが無敵の回転突進。割り込みに強い。弱は短く、強は速く遠くまで進んで威力も上がる',sup:'巨大な肉球弾が5回ヒット。普通の飛び道具は打ち消して進む'},style:'じっくり型。重い飛び道具で相手を押さえ、近づいてきたら無敵のスピンで返す。',
+    spDesc:'超必殺技ホニョ・メガ波（巨大な肉球弾が5回ヒット）、ホニョ波（重くて遅い肉球弾）、ホニョスピンアタック（出始め無敵の回転突進）、ホニョ・ライジング（出始め無敵の対空技）',
+    note:{fb:'重くて遅い肉球弾。威力が高い。弱は遅く、強は速くて威力も上がる',up:'出始めが無敵の回転突進。割り込みに強い。弱は短く、強は速く遠くまで進んで威力も上がる',dp:'跳び上がりながら肉球で突き上げる対空技。出始めが無敵で、強は高く跳んで威力と無敵が増える。外すと着地のすきが大きい',sup:'巨大な肉球弾が5回ヒット。普通の飛び道具は打ち消して進む'},style:'じっくり型。重い飛び道具で相手を押さえ、近づいてきたら無敵のスピンで返す。',
     tint:(a,i,l)=>{if(l>70){a[i]=Math.min(255,a[i]*.9+8);a[i+1]=a[i+1]*.64;a[i+2]=a[i+2]*.5}},
     sp:{fb:{n:'ホニョ波',c:'↓↘→＋弱か強',su:13,ac:0,rc:30,dmg:65,lv:'any',proj:{vx:5.5,dmg:65,hs:20,bs:16,chip:9,push:7,lv:'any'},hv:{vx:7.5,dmg:80}},
         sup:{n:'ホニョ・メガ波',c:'↓↘→↓↘→＋弱か強',su:14,ac:0,rc:36,dmg:60,lv:'any',super:1,proj:{vx:7,dmg:60,hs:18,bs:14,chip:12,push:3,lv:'any',multi:5,gap:7,big:1,super:1,fx:'fxHP'}},
-        up:{n:'ホニョスピンアタック',c:'↓↙←＋弱か強',su:8,ac:22,rc:16,dmg:90,bs:18,chip:12,push:6,lv:'any',kd:1,launch:1,inv:9,dash:6,fx:'fxHK',hit:{x:-36,y:-104,w:124,h:96},hv:{dash:8,dmg:110}}}},
+        up:{n:'ホニョスピンアタック',c:'↓↙←＋弱か強',su:8,ac:22,rc:16,dmg:90,bs:18,chip:12,push:6,lv:'any',kd:1,launch:1,inv:9,dash:6,fx:'fxHK',hit:{x:-36,y:-104,w:124,h:96},hv:{dash:8,dmg:110}},
+        dp:{n:'ホニョ・ライジング',c:'→↓↘＋弱か強',su:3,ac:12,rc:16,dmg:75,bs:16,chip:10,push:4,lv:'any',kd:1,launch:1,inv:7,rise:12,fwd:1.5,fx:'fxHK',hit:{x:0,y:-160,w:80,h:150},hv:{rise:14.5,fwd:2.2,dmg:110,inv:11}}}},
   tenten:{name:'テンテン',en:'TENTEN',atlas:'tenten_atlas.png',portrait:'tenten_portrait.jpg',walk:3.6,back:2.9,voice:540,alt:'シルバー',
     prof:['プードル×マルチーズ','4歳の男の子','アプリコット色のくるくる巻き毛と、首輪の丸いタグ。歩くのが速い。'],
-    spDesc:'超必殺技テンテン・ハリケーン（無敵つきの竜巻突進が6回ヒット）、テンテンウェーブ（速くて軽い肉球弾）、テンテンスピンアタック（無敵はないが、遠くまで転がる長距離突進）',
-    note:{fb:'速くて軽い肉球弾。出も速い。弱は遅く、強は速くて威力も上がる',up:'無敵はないが、遠くまで転がる長距離突進。弱は短く、強は速く遠くまで進んで威力も上がる',sup:'出始めから長く無敵の竜巻突進。6回ヒットして吹き飛ばす'},style:'スピード型。歩きと飛び道具の速さで攻め、遠くからのスピンで一気に距離を詰める。',
+    spDesc:'超必殺技テンテン・ハリケーン（無敵つきの竜巻突進が6回ヒット）、テンテンウェーブ（速くて軽い肉球弾）、テンテンスピンアタック（無敵はないが、遠くまで転がる長距離突進）、テンテン・ライジング（出の速い対空技）',
+    note:{fb:'速くて軽い肉球弾。出も速い。弱は遅く、強は速くて威力も上がる',up:'無敵はないが、遠くまで転がる長距離突進。弱は短く、強は速く遠くまで進んで威力も上がる',dp:'前へ大きく跳びながら突き上げる対空技。出が速く、強は出始めが少しだけ無敵。弱は無敵がないかわりにすきが小さい',sup:'出始めから長く無敵の竜巻突進。6回ヒットして吹き飛ばす'},style:'スピード型。歩きと飛び道具の速さで攻め、遠くからのスピンで一気に距離を詰める。',
     tint:(a,i,l)=>{if(l>70){const v=Math.min(255,l*1.08);a[i]=v*.84;a[i+1]=v*.9;a[i+2]=Math.min(255,v*1.02)}},
     sp:{fb:{n:'テンテンウェーブ',c:'↓↘→＋弱か強',su:10,ac:0,rc:25,dmg:48,lv:'any',proj:{vx:8,dmg:48,hs:17,bs:14,chip:7,push:6,lv:'any'},hv:{vx:11,dmg:62}},
         sup:{n:'テンテン・ハリケーン',c:'↓↘→↓↘→＋弱か強',su:12,ac:44,rc:22,dmg:55,hs:16,bs:12,chip:10,push:2,lv:'any',super:1,multi:6,gap:7,dash:8,inv:22,fx:'fxHK',hit:{x:-40,y:-112,w:144,h:106}},
-        up:{n:'テンテンスピンアタック',c:'↓↙←＋弱か強',su:11,ac:30,rc:18,dmg:80,bs:16,chip:10,push:6,lv:'any',kd:1,launch:1,dash:8,fx:'fxHK',hit:{x:-36,y:-100,w:124,h:92},hv:{dash:10,dmg:100}}}}
+        up:{n:'テンテンスピンアタック',c:'↓↙←＋弱か強',su:11,ac:30,rc:18,dmg:80,bs:16,chip:10,push:6,lv:'any',kd:1,launch:1,dash:8,fx:'fxHK',hit:{x:-36,y:-100,w:124,h:92},hv:{dash:10,dmg:100}},
+        dp:{n:'テンテン・ライジング',c:'→↓↘＋弱か強',su:2,ac:10,rc:12,dmg:60,inv:0,bs:14,chip:8,push:5,lv:'any',kd:1,launch:1,rise:12.5,fwd:3,fx:'fxHK',hit:{x:4,y:-156,w:84,h:146},hv:{rise:14,fwd:4,dmg:90,inv:6,rc:16}}}}
 };
 const HURT={st:{x:-48,y:-108,w:104,h:108},cr:{x:-48,y:-86,w:104,h:86},air:{x:-44,y:-104,w:96,h:92}};
 const LV={any:'上段',low:'下段',over:'中段'};
@@ -305,20 +309,21 @@ function feed(f,raw){
   if(last&&last.d===d&&!pr)last.n++;else{f.log.unshift({d,b:pr,n:1});if(f.log.length>14)f.log.pop()}
   if(raw&BL&&!(f.prev&BL))f.tL=tick;if(raw&BH&&!(f.prev&BH))f.tH=tick;
   f.prev=raw}
-const SEQ={up:[2,1,4],fb:[2,3,6],su:[2,3,6,2,3,6]};
+const SEQ={up:[2,1,4],fb:[2,3,6],dp:[6,2,3],su:[2,3,6,2,3,6]};
 let tick=0,sfz=0,cut=null;
 const canSuper=f=>mode==='dummy'||(f.hp<=MAXHP*.3&&!f.superUsed);
 function superReq(f,pr){if(!pr||!canSuper(f))return false;
   if(pr!==BS&&cmdAt(f,SEQ.su,easy?50:40)>=0)return true;
   return easy&&Math.abs(f.tL-f.tH)<=3&&tick-Math.max(f.tL,f.tH)<=3}
 function cmdAt(f,seq,w){let i=seq.length-1,end=-1;const n=f.buf.length;for(let k=n-1;k>=Math.max(0,n-w);k--){if(f.buf[k]===seq[i]){if(end<0)end=k;if(--i<0)return end}}return -1}
-function special(f){const w=easy?28:20,a=cmdAt(f,SEQ.up,w);let b=-1;if(!projs.some(p=>p.o===f.id)){b=cmdAt(f,SEQ.fb,w);if(easy)b=Math.max(b,cmdAt(f,[2,6],w))}if(a<0&&b<0)return null;return a>b?'up':'fb'}
-function bsMove(f,d){if(!easy)return null;if(d===6||d===9||d===3)return 'up';return projs.some(p=>p.o===f.id)?null:'fb'}
+/* いちばん新しく完成したコマンドを選ぶ（前歩きからの ↓↘→ が昇り技に、→↓↘ が飛び道具に化けない） */
+function special(f){const w=easy?28:20,a=cmdAt(f,SEQ.up,w),c=cmdAt(f,SEQ.dp,w);let b=-1;if(!projs.some(p=>p.o===f.id)){b=cmdAt(f,SEQ.fb,w);if(easy)b=Math.max(b,cmdAt(f,[2,6],w))}const t=Math.max(a,b,c);if(t<0)return null;return t===c?'dp':t===a?'up':'fb'}
+function bsMove(f,d){if(!easy)return null;if(d<=3)return 'dp';if(d===6||d===9)return 'up';return projs.some(p=>p.o===f.id)?null:'fb'}
 const pick=(f,pr,d)=>pr===BS?bsMove(f,d):special(f);
 
 /* ---------- 状態遷移 ---------- */
 const NEUT=new Set(['idle','walkF','walkB','crouch']);
-function start(f,k){let m=f.MS[k];f.mv=k;f.st='attack';f.sf=0;f.hitDone=false;f.hits=0;f.rehit=0;if(m.hv){f.spH=f.pb&&f.pb.b===BL?0:1;if(!m.proj)m=f.MS[k]={...m,...(f.spH?m.hv:f.C.sp[k])}}f.pb=null;if(m.air)f.airUsed=true;else f.vx=0;if(k==='fb'||k==='up'||k==='sup')f.buf=[];
+function start(f,k){let m=f.MS[k];f.mv=k;f.st='attack';f.sf=0;f.hitDone=false;f.hits=0;f.rehit=0;if(m.hv){f.spH=f.pb&&f.pb.b===BL?0:1;if(!m.proj)m=f.MS[k]={...m,...(f.spH?m.hv:f.C.sp[k])}}f.pb=null;if(m.air)f.airUsed=true;else f.vx=0;if(k==='fb'||k==='up'||k==='dp'||k==='sup')f.buf=[];
   if(m.super){f.superUsed=true;sfz=50;cut={f,name:m.n};say(f,'howl');snd(220,.6,'sawtooth',.05,880)}}
 function act(f){
   const d=f.buf[f.buf.length-1]||5,pr=f.pb&&f.pb.age<=5?f.pb.b:0,m=f.mv&&f.MS[f.mv];
@@ -343,8 +348,9 @@ function adv(f){
   switch(f.st){
     case 'jsq':if(f.sf>=4){snd(240,.09,'square',.025,520);f.st='air';f.sf=0;f.vy=-15;f.vx=(f.jd===9?4.2:f.jd===7?-4.2:0)*f.face;f.airUsed=false;f.y=GY-1}break;
     case 'attack':
-      if(f.sf===1){if(f.mv==='fb')say(f,f.C.vo?.fb||'wan');else if(f.mv==='up')say(f,f.C.vo?.up||'grr');else if(f.mv==='sH'&&rnd()<.35)say(f,'arf')}
+      if(f.sf===1){if(f.mv==='fb')say(f,f.C.vo?.fb||'wan');else if(f.mv==='up')say(f,f.C.vo?.up||'grr');else if(f.mv==='dp')say(f,f.C.vo?.dp||'arf');else if(f.mv==='sH'&&rnd()<.35)say(f,'arf')}
       if(m.proj&&f.sf===m.su)spawn(f,m.hv&&f.spH?{...m.proj,...m.hv}:m.proj);
+      if(m.rise&&f.sf===m.su){f.vy=-m.rise;f.vx=m.fwd*f.face;f.y=GY-1;noise(.12,.16,2400);snd(300,.18,'square',.04,1100)}
       if(m.dash){if(f.sf>=m.su&&f.sf<m.su+m.ac)f.vx=m.dash*f.face;else if(f.sf===m.su+m.ac)f.vx=0}
       if(m.multi&&f.hitDone&&f.hits<m.multi&&--f.rehit<=0)f.hitDone=false;
       if(m.air){if(f.sf>=m.su+m.ac){f.st='air';f.mv=null}}
@@ -367,7 +373,7 @@ function phys(f){
 }
 function land(f){
   if(f.st==='fall'){f.st=f.hp<=0?'ko':'down';f.sf=0;f.vx=0;shake=Math.max(shake,5);snd(80,.12,'triangle',.12);noise(.14,.22,400);return}
-  if(f.st==='attack'||f.st==='air'){f.lag=f.mv&&f.MS[f.mv].rise?12:3;f.st='land';f.sf=0;f.mv=null;f.vx=0}
+  if(f.st==='attack'||f.st==='air'){f.lag=f.mv&&f.MS[f.mv].rise?f.MS[f.mv].rc:3;f.st='land';f.sf=0;f.mv=null;f.vx=0}
 }
 function separate(){
   const [a,b]=P;if(['down','ko'].includes(a.st)||['down','ko'].includes(b.st)||Math.abs(a.y-b.y)>95)return;
@@ -427,7 +433,7 @@ function aiRaw(f,o){
   const inc=projs.find(p=>p.o===o.id&&Math.sign(f.x-p.x)===Math.sign(p.vx)&&Math.abs(p.x-f.x)<260);
   if(inc&&rnd()<Q.inc){const r=rnd();if(r<.35){ai.q=[U|fw,U|fw,U|fw];return 0}ai.cur=bk;ai.hold=22;return bk}
   if(om&&dist<240&&rnd()<Q.blk){ai.cur=om.lv==='low'?D|bk:bk;ai.hold=16;return ai.cur}
-  if(o.y<GY-30&&dist<200&&rnd()<Q.aa){ai.q=[D|BH,D,0];return D}
+  if(o.y<GY-30&&dist<200&&rnd()<Q.aa){if(rnd()<.5){ai.q=[D,D|fw|(rnd()<.5?BL:BH),0];return fw}ai.q=[D|BH,D,0];return D}
   if(dist>150&&dist<320&&rnd()<Q.fb*.6){ai.q=[D|bk,bk,bk|BH,0];return D}
   if(dist>330&&!mine&&rnd()<Q.fb){ai.q=[D|fw,fw,fw|BL,0];return D}
   if(dist>110){const r=rnd();if(r<.012){ai.q=[U|fw,U|fw];return U|fw}ai.cur=r<.8?fw:r<.92?0:bk;ai.hold=Math.round((6+rnd()*10)*Q.hold);return ai.cur}
@@ -522,7 +528,7 @@ function nyo(f0,dur,v,dl,syl,tail){
   }catch(e){}}
 /* ニョ系の声は [遅れ, 長さ, 音節, 高さの倍率] */
 const VOICE={nyo:['ニョ！',[[0,.2,'nyo',1.15]]],honyonyonyo:['ホニョニョニョ〜',[[0,.12,'ho',1],[.13,.12,'nyo',1.08],[.26,.12,'nyo',1.16],[.39,.6,'nyo',1.26]]],
-  wan:['ワン！',[[0,.17]]],wanwan:['ワンワン！',[[0,.15],[.2,.17]]],kyan:['キャン！',[[0,.12]]],kyain:['キャイーン…',[[0,.75]]],grr:['ガルル…',[[0,.4]]],howl:['ワオーン！',[[0,1.1]]],arf:['ワウッ！',[[0,.13]]]};
+  honyo:['ホニョッ！',[[0,.1,'ho',1],[.11,.2,'nyo',1.22]]],wan:['ワン！',[[0,.17]]],wanwan:['ワンワン！',[[0,.15],[.2,.17]]],kyan:['キャン！',[[0,.12]]],kyain:['キャイーン…',[[0,.75]]],grr:['ガルル…',[[0,.4]]],howl:['ワオーン！',[[0,1.1]]],arf:['ワウッ！',[[0,.13]]]};
 function say(f,kind){const [txt,parts]=VOICE[kind],f0=f.C.voice*(f.v==='alt'?.88:1);
   f.say={t:txt,l:kind==='kyain'?80:kind==='honyonyonyo'?60:40};
   if(parts[0][2]){parts.forEach(([dl,d,syl,pm],i)=>nyo(f0*.75*pm,d,.28,dl,syl,parts.length>1&&i===parts.length-1));return}
@@ -604,6 +610,7 @@ function poseOf(f){
       const on=f.sf>=m.su&&(m.air||f.sf<m.su+m.ac+(m.rc>>1));
       if(f.mv==='fb'||(f.mv==='sup'&&m.proj))return f.sf>=m.su-3&&f.sf<m.su+(m.super?20:12)?'wave1':'wave0';
       if(f.mv==='sup')return f.sf<m.su?'spin0':f.sf<m.su+m.ac?'spin'+(1+Math.floor(f.sf/2)%3):'jump2';
+      if(f.mv==='dp')return f.sf<m.su?'crouch':f.y<GY&&f.vy<2?'hk1':'jump2';
       if(f.mv==='up')return f.sf<m.su?'spin0':f.sf<m.su+m.ac?'spin'+(1+Math.floor(f.sf/3)%3):'jump2';
       if(f.mv==='jL')return on?'lp1':'jump1';
       if(f.mv==='jH')return on?'hp1':'jump1';
@@ -616,7 +623,10 @@ function poseOf(f){
     case 'win':return 'win';
   }
   return 'idle0'}
-function drawF(f){spr(ctx,f.ch,f.flash>0?'fl':f.v,poseOf(f),f.x,f.y,f.face,SC);
+function drawF(f){
+  /* 昇り技の上昇中は、突き上げる前足のまわりに炎の弧を重ねる */
+  if(f.st==='attack'&&f.mv==='dp'&&f.sf>=f.MS.dp.su&&f.sf<f.MS.dp.su+f.MS.dp.ac){ctx.save();ctx.globalAlpha=.75;spr(ctx,f.ch,f.v,'fxHK',f.x+f.face*36,f.y-40,f.face,SC*.9);ctx.restore()}
+  spr(ctx,f.ch,f.flash>0?'fl':f.v,poseOf(f),f.x,f.y,f.face,SC);
   if(f.st==='bstun'){ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.face,1);ctx.globalAlpha=.75;ctx.strokeStyle='#8fd6ff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(30,-58,58,-1,1);ctx.stroke();ctx.restore()}}
 function faceOf(f){return f.st==='ko'?5:f.st==='win'?2:['hitstun','fall','down','bstun'].includes(f.st)?4:f.st==='attack'?3:f.hp<MAXHP*.25?4:0}
 function bone(p){const o=P[p.o],sc=p.m.big?1.2:.75;if(p.m.big){ctx.globalAlpha=.35+.15*Math.sin(p.t*.6);ctx.fillStyle='#bfe6ff';ctx.beginPath();ctx.arc(p.x,p.y,52,0,7);ctx.fill();ctx.globalAlpha=1}spr(ctx,o.ch,o.v,'ball',p.x+Math.sign(p.vx)*(p.m.big?24:14),p.y+78*sc/2,Math.sign(p.vx),sc)}
@@ -813,7 +823,7 @@ cardsEl.innerHTML=Object.entries(CHARS).map(([ch,C])=>`<div class="ch"><div clas
   <h2>${esc(C.name)}（${esc(C.en)}）</h2><dl class="pf">
   <dt>犬種</dt><dd>${esc(C.prof[0])}のミックス</dd><dt>年齢・性別</dt><dd>${esc(C.prof[1])}</dd><dt>見た目</dt><dd>${esc(C.prof[2])}</dd>
   <dt>戦い方</dt><dd>${esc(C.style)}</dd>
-  <dt>必殺技</dt><dd><b>${esc(C.sp.fb.n)}</b>（${esc(C.sp.fb.c)}）：${esc(C.note.fb)}<br><b>${esc(C.sp.up.n)}</b>（${esc(C.sp.up.c)}）：${esc(C.note.up)}</dd>
+  <dt>必殺技</dt><dd><b>${esc(C.sp.fb.n)}</b>（${esc(C.sp.fb.c)}）：${esc(C.note.fb)}<br><b>${esc(C.sp.up.n)}</b>（${esc(C.sp.up.c)}）：${esc(C.note.up)}<br><b>${esc(C.sp.dp.n)}</b>（${esc(C.sp.dp.c)}）：${esc(C.note.dp)}</dd>
   <dt>超必殺技</dt><dd><b>${esc(C.sp.sup.n)}</b>（${esc(C.sp.sup.c)}、体力3割以下で1ラウンド1回）：${esc(C.note.sup)}</dd>
   <dt>2Pカラー</dt><dd>${esc(C.alt)}</dd></dl></div></div>`).join('');
 const PTS=[...cardsEl.querySelectorAll('canvas')].map(c=>({ch:c.dataset.ch,g:c.getContext('2d')}));
