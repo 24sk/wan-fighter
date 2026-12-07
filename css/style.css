@@ -77,3 +77,9 @@ kbd{font:700 13px/1 "M PLUS Rounded 1c",sans-serif;background:var(--cab);color:#
 .ly li{display:grid;grid-template-columns:11em minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line)}
 .ly b{font-weight:800}.ly small{font-weight:400;color:var(--mut);font-size:13px}.ly span{max-width:72ch}
 @media(max-width:600px){.ly li{grid-template-columns:minmax(0,1fr)}}
+
+/* 必殺技キーの設定 */
+.sck{margin-top:12px}.sck>summary{display:inline-flex;align-items:center;list-style:none}.sck>summary::-webkit-details-marker{display:none}
+.sck>summary::after{content:'▾';margin-left:8px}.sck[open]>summary::after{content:'▴'}.sck .nmsg{margin-top:10px}
+.sckt{width:auto;min-width:min(100%,420px);margin-top:8px;color:#f3e6da;font-size:14px}.sckt th,.sckt td{border-color:#ffffff22;padding:4px 10px;vertical-align:middle}.sckt th{color:#bfae9f}
+.sckb{min-width:7.5em;min-height:36px;padding:0 12px}

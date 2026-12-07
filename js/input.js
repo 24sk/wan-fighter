@@ -4,7 +4,19 @@ const KM=[{u:['KeyW','TouchU'],d:['KeyS','TouchD'],l:['KeyA','TouchL'],r:['KeyD'
 const KM1A={u:['KeyW','TouchU','ArrowUp'],d:['KeyS','TouchD','ArrowDown'],l:['KeyA','TouchL','ArrowLeft'],r:['KeyD','TouchR','ArrowRight'],a:['KeyF','TouchA','KeyZ','KeyK','Period'],b:['KeyG','TouchB','KeyX','KeyL','Slash'],s:['KeyH','TouchS','KeyC','Semicolon','Numpad3']};
 const GK=new Set([...KM.flatMap(m=>Object.values(m).flat()),...Object.values(KM1A).flat()]),held=new Set(),tap=new Set();
 function pads(){try{return navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]}catch(e){return[]}}
+/* 必殺技ショートカット：1つのキーで、その必殺技のコマンド入力を数フレームかけて自動で流す。
+   ボタン入力として流すだけなので、コマンド入力と同じ判定・キャンセルが効き、オンライン対戦でもずれない。
+   SCM の並び順が設定画面の行の順番。b は弱（BL）か強（BH） */
+const SCM=[{k:'fb',b:BL,n:'飛び道具・弱'},{k:'fb',b:BH,n:'飛び道具・強'},{k:'up',b:BL,n:'スピン・弱'},{k:'up',b:BH,n:'スピン・強'},{k:'dp',b:BL,n:'ライジング・弱'},{k:'dp',b:BH,n:'ライジング・強'},{k:'su',b:BH,n:'超必殺技'}];
+const SC_DEF=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7'],['Numpad4','Numpad5','Numpad6','Numpad7','Numpad8','Numpad9','Numpad0']];
+let scKeys=SC_DEF.map(a=>a.slice());
+const scQ=[{pend:null,list:[]},{pend:null,list:[]}];
+/* fw＝前、bk＝後ろ（押した時の向きで決まる） */
+function scSeq(k,b,fw,bk){return k==='fb'?[D,D|fw,fw,fw|b]:k==='up'?[D,D|bk,bk,bk|b]:k==='dp'?[fw,D,D|fw,D|fw|b]:[D,D|fw,fw,D,D|fw,fw|b]}
 function readInput(i,pl,mm){
+  const q=scQ[i];
+  if(q.pend){const f=net.on?P[net.me]:P[i],fw=f.face>0?R:L,bk=f.face>0?L:R;q.list=scSeq(q.pend.k,q.pend.b,fw,bk);q.pend=null}
+  if(q.list.length)return q.list.shift();
   const m=mm||(i===0&&mode!=='vs'?KM1A:KM[i]),h=k=>m[k].some(c=>held.has(c)||tap.has(c));
   let r=(h('u')?U:0)|(h('d')?D:0)|(h('l')?L:0)|(h('r')?R:0)|(h('a')?BL:0)|(h('b')?BH:0)|(h('s')?BS:0);
   const p=pl[i];
